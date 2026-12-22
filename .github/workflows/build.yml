@@ -35,4 +35,14 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
+      - name: Check that the generated protocol matches the proto files
+        run: npm run proto:gen && git diff --exit-code -- src/generated
+
+  build-images:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
