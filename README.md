@@ -98,6 +98,7 @@ npm --prefix client run build
 docker compose build
 ```
 
+- CI also starts the built images and checks that the page loads and `/ratel` accepts a WebSocket.
 - After changing a `.proto` file, run `npm --prefix client run proto:gen` and commit the result. CI fails when `client/src/generated/` is out of date.
 - Server code that reads or changes a room runs on `GameThread`, and only `RoomMembership` changes who is in a room.
 - The client is plain JavaScript modules with JSDoc and kebab-case file names. Pass every nickname and other server string through `escapeHtml` before putting it in HTML.

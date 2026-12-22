@@ -70,7 +70,7 @@ VITE_WS_URL=wss://game.example.com/ratel npm --prefix client run build
 
 Upload `client/dist/` to the static host. An HTTPS page may only open `wss` URLs, so the server needs a TLS proxy such as the one above; its `/ratel` block may point straight at port `1999`.
 
-The build expects to be served from the root of its host. Inside GitHub Actions it is built for the path `/caro/` instead.
+The build expects to be served from the root of its host.
 
 To run the server without the client:
 
