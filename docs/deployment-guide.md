@@ -1,441 +1,92 @@
 # Deployment Guide
 
-## Prerequisites
+The client and the server meet at the WebSocket path `/ratel`. Pick one of three setups:
 
-### Required
-- **Java 25 (LTS)** — build + runtime
-  - Download: https://adoptium.net/temurin/releases/?version=25
-  - Verify: `java --version` should show `25.x`
-- **Gradle** — NOT required. The project commits the Gradle wrapper (`./server/gradlew`) which pins Gradle 9.2.1 and auto-downloads if needed.
-- **Node.js 22+** — for the client (development only; not needed if using Docker)
-  - Verify: `node --version`
+1. [Docker Compose](#docker-compose): everything on one port, plain HTTP
+2. [Reverse proxy with TLS](#reverse-proxy-with-tls) in front of it
+3. [Separately hosted client](#separately-hosted-client) that connects to a server elsewhere
 
-### Optional
-- **Git** — for cloning repository
-- **Docker + Docker Compose** — recommended for quick start and production
-- **Nginx/Apache** — reverse proxy (optional)
+The server keeps rooms and games in memory only. Restarting it ends every game.
 
----
-
-## Quick Start (Docker Compose)
-
-Fastest path — single command:
+## Docker Compose
 
 ```bash
 docker compose up --build -d
 ```
 
-Then:
-- Client: `http://localhost:8080/`
-- Server WebSocket: `ws://localhost:1999/ratel` (binary typed protobuf)
+| Service | Host port | Role |
+|---------|-----------|------|
+| `client` | `8080` | nginx: serves the page and passes `/ratel` on to `server` |
+| `server` | `1999` | Game server, plain WebSocket; published for direct access only |
 
-Stop:
+Open `http://localhost:8080/`. Players need only port `8080`.
+
+`CARO_SERVER_ADDR` on the `client` service is the `host:port` of the game server. The host must be an IP address or a name that DNS resolves; names from `/etc/hosts` do not work.
+
 ```bash
+docker compose logs -f server
 docker compose down
 ```
 
-What's running:
-- **caro-server** — Java 25 server, listens on port `1999` (WebSocket only at `/ratel`)
-- **caro-client** — Nginx serving the built Vite bundle on host port `8080`
+## Reverse proxy with TLS
 
-Storage: in-memory only; games are not persisted. Restarting clears all rooms.
-
-Logs:
-```bash
-docker compose logs -f caro-server
-docker compose logs -f caro-client
-```
-
----
-
-## Local Development Setup
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/tiennm99/caro.git
-cd caro
-```
-
-### 2. Build the Server
-
-```bash
-./server/gradlew -p server clean build
-```
-
-On Windows: `server\gradlew.bat -p server clean build`.
-
-Output:
-- `server/build/libs/caro-server-0.0.1.jar` — shaded fat jar (~20 MB)
-
-Skip tests:
-```bash
-./server/gradlew -p server build -x test
-```
-
-Run only tests:
-```bash
-./server/gradlew -p server test
-```
-
-Tests: 29 GomokuHelperTest + 8 GomokuAITest (JUnit 5). All must pass.
-
-### 3. Run the Server
-
-```bash
-java -jar server/build/libs/caro-server-0.0.1.jar
-```
-
-Output:
-```
-[INFO] Server listening on port 1999 (WebSocket)
-[INFO] WebSocket endpoint: /ratel
-```
-
-What's running:
-- **WebSocket port 1999** — Binary typed protobuf at `/ratel`
-
-Connect via: `ws://localhost:1999/ratel`
-
-### 4. Run the Client (Vite dev server)
-
-In a new terminal:
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Output:
-```
-  VITE v6.3.1  ready in 234 ms
-  ➜  Local:   http://localhost:5173/
-```
-
-Open `http://localhost:5173/` — Phaser 3 client with full game UI.
-
----
-
-## Production Deployment
-
-### Option A: Standalone JAR
-
-```bash
-java -jar caro-server-0.0.1.jar
-```
-
-Server defaults to port 1999 (WebSocket only).
-
-For production:
-- Run in background: `nohup java -jar caro-server-0.0.1.jar &`
-- Or use systemd (see below)
-- Or container (Docker)
-
-System requirements:
-- 512 MB RAM (minimum)
-- 1 GB RAM (recommended)
-- 100 MB disk
-- Java 25 runtime
-
-### Option B: Docker Container
-
-The included `server/Dockerfile` is multi-stage:
-- **Build stage:** `eclipse-temurin:25-jdk` + committed Gradle wrapper (`./server/gradlew`)
-- **Runtime stage:** `eclipse-temurin:25-jre-alpine`
-
-Build from repo root (context = `.`):
-```bash
-docker build -f server/Dockerfile -t caro-server:0.0.1 .
-```
-
-Run:
-```bash
-docker run -d --name caro-server \
-  -p 1999:1999/tcp \
-  caro-server:0.0.1
-```
-
-### Option C: Linux Systemd Service
-
-Create `/etc/systemd/system/caro-server.service`:
-
-```ini
-[Unit]
-Description=Caro Gomoku Server
-After=network.target
-
-[Service]
-Type=simple
-User=gameserver
-WorkingDirectory=/opt/caro
-ExecStart=/usr/bin/java -jar /opt/caro/caro-server-0.0.1.jar
-Restart=on-failure
-RestartSec=10
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Enable and start:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable caro-server
-sudo systemctl start caro-server
-sudo systemctl status caro-server
-sudo journalctl -u caro-server -f
-```
-
----
-
-## Client Deployment
-
-### Option A: Docker Compose (Recommended)
-
-The `client` service in `docker-compose.yml` builds `client/dist/` and serves it via Nginx on host port `8080`. Already covered in the Quick Start above.
-
-### Option B: Static Hosting (Netlify, Vercel, AWS S3)
-
-Build:
-```bash
-cd client
-npm ci
-npm run build
-```
-
-Output: `client/dist/` (ready to deploy)
-
-Netlify:
-```bash
-netlify deploy --prod --dir client/dist
-```
-
-Vercel:
-```bash
-vercel --prod client
-```
-
-AWS S3:
-```bash
-aws s3 sync client/dist/ s3://my-bucket/caro/ --delete
-```
-
-### Option C: Nginx Reverse Proxy
-
-Serve client + proxy WebSocket to server:
+Run the Compose stack and send both the page and the WebSocket to port `8080`. An HTTPS page connects over `wss` by itself. `/ratel` needs the Upgrade headers and long timeouts, because a quiet game sends only a ping every 30 seconds and a heartbeat every 50.
 
 ```nginx
 server {
-    listen 80;
+    listen 443 ssl;
     server_name caro.example.com;
 
-    # Static files (client)
+    ssl_certificate     /etc/ssl/certs/caro.example.com.pem;
+    ssl_certificate_key /etc/ssl/private/caro.example.com.key;
+
     location / {
-        root /var/www/caro;
-        try_files $uri /index.html;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
     }
 
-    # WebSocket proxy to server
-    location /ratel {
-        proxy_pass http://localhost:1999;
+    location = /ratel {
+        proxy_pass http://127.0.0.1:8080;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
     }
 }
 ```
 
-Deploy:
-```bash
-cd client
-npm run build
-sudo cp -r dist/* /var/www/caro/
-sudo systemctl restart nginx
-```
+Block ports `8080` and `1999` from outside, or publish them on the loopback address only (`"127.0.0.1:8080:80"` in `docker-compose.yml`), so that players cannot go around TLS.
 
----
+## Separately hosted client
 
-## Configuration & Options
-
-### Server Options
-
-Server uses defaults. No command-line arguments to configure port. Default port is 1999.
-
-To change port, modify `SimpleServer.java` and rebuild:
-```java
-// Default: 1999
-private static final int DEFAULT_PORT = 1999;
-```
-
-### Client Configuration
-
-Connection endpoint is in `client/src/services/connection-service.js`. By default the client connects to WS on `window.location.hostname:1999/ratel`. To override, edit that file and rebuild.
-
----
-
-## Running Tests
-
-### Java Unit Tests (JUnit 5)
+A static host cannot pass `/ratel` on, so the client needs the server's URL at build time:
 
 ```bash
-./server/gradlew -p server clean test
+npm --prefix client ci
+VITE_WS_URL=wss://game.example.com/ratel npm --prefix client run build
 ```
 
-Expected output:
-```
-GomokuHelperTest > testHorizontalWin() PASSED
-... (29 tests)
-GomokuAITest > testEasyAIReturnsValidMove() PASSED
-... (8 tests)
+Upload `client/dist/` to the static host. An HTTPS page may only open `wss` URLs, so the server needs a TLS proxy such as the one above; its `/ratel` block may point straight at port `1999`.
 
-BUILD SUCCESSFUL
-```
+The build expects to be served from the root of its host. Inside GitHub Actions it is built for the path `/caro/` instead.
 
-Run a single test class:
-```bash
-./server/gradlew -p server test --tests GomokuHelperTest
-```
-
-Test report: `server/build/reports/tests/test/index.html`
-
-### Client Tests
-
-No automated tests currently. Manual testing:
-1. Start server: `java -jar server/build/libs/caro-server-0.0.1.jar`
-2. Start client: `cd client && npm run dev`
-3. Open `http://localhost:5173`
-4. Create game, make moves, test AI, spectate
-
----
-
-## Monitoring & Maintenance
-
-### Server Health Check
+To run the server without the client:
 
 ```bash
-# Check WebSocket port
-netstat -an | grep 1999
-# or
-lsof -i :1999
-
-# Test WebSocket
-websocat ws://localhost:1999/ratel
+docker compose up --build -d server
 ```
 
-### Logs
-
-- Foreground: stdout
-- systemd: `journalctl -u caro-server -f`
-- Docker: `docker compose logs -f caro-server`
-
-### Performance Monitoring
+or, with Java 25:
 
 ```bash
-top -p $(pgrep -f caro-server)
-netstat -an | grep -c ESTABLISHED
+./server/gradlew -p server clean build
+java -jar server/build/libs/caro-server-0.0.1.jar -p 1999
 ```
-
-### Cleanup
-
-- Finished rooms are auto-cleaned by `RoomClearTask` after timeout
-- No manual cleanup required
-
-Restart:
-```bash
-kill $(pgrep -f caro-server)
-java -jar server/build/libs/caro-server-0.0.1.jar
-```
-
----
 
 ## Troubleshooting
 
-### Port Already in Use
-
-```bash
-lsof -i :1999
-kill -9 <PID>
-```
-
-To use a different port, modify `SimpleServer.java` and rebuild.
-
-### Connection Refused
-
-1. Verify server is running: `ps aux | grep caro-server`
-2. Check firewall: `sudo ufw allow 1999/tcp`
-3. Test connectivity: `nc -zv localhost 1999`
-4. Docker: `docker compose ps` and `docker compose port server`
-
-### WebSocket Connection Fails
-
-1. WebSocket listens on port 1999 at path `/ratel`
-2. Ensure the client URL is correct: `ws://host:1999/ratel`
-3. Test directly: `websocat ws://localhost:1999/ratel`
-4. Verify server logs for request decoding errors
-
-### High Memory Usage
-
-```bash
-# Check concurrent clients
-netstat -an | grep ESTABLISHED | wc -l
-
-# Increase JVM heap
-java -Xmx2g -jar caro-server-0.0.1.jar
-
-# Restart to reclaim memory
-```
-
----
-
-## Deployment Checklist
-
-Before going live:
-
-- [ ] Java 25 installed and verified
-- [ ] `./server/gradlew -p server clean build` passes (37 tests)
-- [ ] Server boots without errors
-- [ ] WebSocket port 1999 open (firewall)
-- [ ] Client built: `npm --prefix client ci && npm --prefix client run build`
-- [ ] Client connects to correct server endpoint
-- [ ] Manual test: create game, make moves, join room, spectate
-- [ ] Monitoring configured (logs, memory, CPU)
-- [ ] Backup JAR kept on hand
-
----
-
-## Updating & Patching
-
-### Update Server
-
-1. Back up current jar
-2. Pull + rebuild: `git pull && ./server/gradlew -p server clean build`
-3. Stop: `kill $(pgrep -f caro-server)`
-4. Start new jar: `java -jar server/build/libs/caro-server-0.0.1.jar`
-
-### Update Client
-
-1. `git pull && npm --prefix client ci && npm --prefix client run build`
-2. Deploy `client/dist/` to hosting (or rebuild Docker image with `docker compose build client`)
-
-### Zero-Downtime Update
-
-1. Run new server on a different port (e.g. `-p 9090`)
-2. Migrate clients gradually (or wait for natural disconnect)
-3. Stop the old server
-
----
-
-## Performance Tuning
-
-### JVM Tuning
-
-For production servers with 4+ GB RAM:
-
-```bash
-java -Xmx4g -XX:+UseG1GC -jar caro-server-0.0.1.jar
-```
-
-Java 25 defaults are already sensible; tune only if needed.
+- **"Connection lost. Reconnecting…" stays on the page:** `/ratel` does not reach the server. With Compose, check `docker compose ps` and `docker compose logs server`. Behind a proxy, check the Upgrade headers.
+- **Connections drop at a regular interval:** a proxy in between has a short idle timeout. The server sends a ping after 30 quiet seconds, so anything longer than that is enough.
+- **Port already in use:** change the host side of the port in `docker-compose.yml`, or pass another port with `-p`.
