@@ -1,10 +1,13 @@
 package com.miti99.caro.common.entity;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.Future;
 
 import com.miti99.caro.common.enums.RoomStatus;
 import com.miti99.caro.common.enums.RoomType;
@@ -34,11 +37,19 @@ public class Room {
 
 	private int difficultyCoefficient;
 
-	private long lastFlushTime;
+	/** Last time something happened in the room; an idle room expires. */
+	private long lastActivityTime;
 
-	private long createTime;
+	/** Goes up with every game, so late work can tell a rematch from the game it was started for. */
+	private int gameNumber;
+
+	/** Ids of the players who asked for a rematch since the game ended. */
+	private final Set<Integer> rematchVotes = new HashSet<>();
 
 	private List<GameMove> moveHistory;
+
+	/** The latest search for a robot move, or null when there was none. */
+	private Future<?> robotSearch;
 
 	/** List of spectators */
 	private List<ClientSide> watcherList = new ArrayList<>(5);
@@ -50,19 +61,37 @@ public class Room {
 		this.id = id;
 		this.clientSideMap = new ConcurrentSkipListMap<>();
 		this.clientSideList = new LinkedList<>();
-		this.status = RoomStatus.WAIT;
-		this.createTime = System.currentTimeMillis();
+		this.status = RoomStatus.WAITING;
 		this.gameBoard = new Board();
 		this.moveHistory = new ArrayList<>();
 		this.currentTurn = PieceType.BLACK;
 	}
 
-	public final long getCreateTime() {
-		return createTime;
+	public long getLastActivityTime() {
+		return lastActivityTime;
 	}
 
-	public final void setCreateTime(long createTime) {
-		this.createTime = createTime;
+	public void setLastActivityTime(long lastActivityTime) {
+		this.lastActivityTime = lastActivityTime;
+	}
+
+	public int getGameNumber() {
+		return gameNumber;
+	}
+
+	public Set<Integer> getRematchVotes() {
+		return rematchVotes;
+	}
+
+	public void setRobotSearch(Future<?> robotSearch) {
+		this.robotSearch = robotSearch;
+	}
+
+	/** Drops a search still waiting for its turn, so a closed room does not hold up the others. */
+	public void cancelRobotSearch() {
+		if (robotSearch != null) {
+			robotSearch.cancel(false);
+		}
 	}
 
 	public final int getDifficultyCoefficient() {
@@ -87,14 +116,6 @@ public class Room {
 
 	public final void setGameBoard(Board gameBoard) {
 		this.gameBoard = gameBoard;
-	}
-
-	public long getLastFlushTime() {
-		return lastFlushTime;
-	}
-
-	public void setLastFlushTime(long lastFlushTime) {
-		this.lastFlushTime = lastFlushTime;
 	}
 
 	public int getBlackPlayerId() {
@@ -143,6 +164,20 @@ public class Room {
 
 	public void addMove(GameMove move) {
 		this.moveHistory.add(move);
+	}
+
+	/** Clears the board and starts a new game with the given colours. */
+	public void startGame(int blackPlayerId, int whitePlayerId) {
+		resetGame();
+		this.blackPlayerId = blackPlayerId;
+		this.whitePlayerId = whitePlayerId;
+		this.rematchVotes.clear();
+		this.gameNumber++;
+		this.status = RoomStatus.PLAYING;
+	}
+
+	public boolean isSeated(ClientSide client) {
+		return clientSideMap.containsKey(client.getId());
 	}
 
 	public void resetGame() {

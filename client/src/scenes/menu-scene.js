@@ -6,12 +6,15 @@
 
 import Phaser from 'phaser';
 import { eventBus } from '../services/event-bus.js';
-import { ClientEventCode } from '../config/protocol-constants.js';
-import { showNicknameScreen, hideOverlay } from '../ui/menu-ui.js';
+import { gameState } from '../services/game-state-service.js';
+import { ClientEventCode, LocalEvent } from '../config/protocol-constants.js';
+import { showLobby, showNicknameScreen, hideOverlay } from '../ui/menu-ui.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
     super({ key: 'MenuScene' });
+    this._onGameStarting = this._onGameStarting.bind(this);
+    this._removeListeners = this._removeListeners.bind(this);
   }
 
   create() {
@@ -26,11 +29,12 @@ export class MenuScene extends Phaser.Scene {
       g.lineBetween(0, i, 800, i);
     }
 
-    // Show nickname entry
-    showNicknameScreen();
+    if (gameState.nickname) showLobby();
+    else showNicknameScreen();
 
-    // Transition to GameScene when game starts
-    eventBus.on(ClientEventCode.GAME_STARTING, this._onGameStarting.bind(this));
+    eventBus.on(ClientEventCode.GAME_STARTING, this._onGameStarting);
+    eventBus.on(LocalEvent.GO_TO_LOBBY, showLobby);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this._removeListeners);
   }
 
   /**
@@ -42,7 +46,9 @@ export class MenuScene extends Phaser.Scene {
     this.scene.start('GameScene');
   }
 
-  shutdown() {
-    eventBus.off(ClientEventCode.GAME_STARTING, this._onGameStarting.bind(this));
+  /** @private */
+  _removeListeners() {
+    eventBus.off(ClientEventCode.GAME_STARTING, this._onGameStarting);
+    eventBus.off(LocalEvent.GO_TO_LOBBY, showLobby);
   }
 }

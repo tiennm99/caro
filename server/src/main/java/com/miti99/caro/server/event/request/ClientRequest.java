@@ -8,15 +8,12 @@ package com.miti99.caro.server.event.request;
 public sealed interface ClientRequest
         permits HeartbeatRequestRecord,
                 SetNicknameRequestRecord,
-                SetClientInfoRequestRecord,
                 CreateRoomRequestRecord,
                 CreatePveRoomRequestRecord,
                 GetRoomsRequestRecord,
                 JoinRoomRequestRecord,
-                GameStartingRequestRecord,
                 GameReadyRequestRecord,
                 GameMoveRequestRecord,
-                GameResetRequestRecord,
                 WatchGameRequestRecord,
                 WatchGameExitRequestRecord,
                 ClientExitRequestRecord {

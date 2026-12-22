@@ -1,19 +1,18 @@
 package com.miti99.caro.server.event.handler;
 
-import java.util.LinkedList;
-
 import com.miti99.caro.common.channel.ChannelUtils;
 import com.miti99.caro.common.entity.ClientSide;
 import com.miti99.caro.common.entity.Room;
-import com.miti99.caro.common.enums.ClientStatus;
-import com.miti99.caro.common.enums.RoomStatus;
 import com.miti99.caro.protocol.Response;
 import com.miti99.caro.protocol.RoomJoinFailFullResponse;
 import com.miti99.caro.protocol.RoomJoinFailNotFoundResponse;
 import com.miti99.caro.protocol.RoomJoinSuccessResponse;
 import com.miti99.caro.server.ServerContains;
-import com.miti99.caro.server.event.request.GameStartingRequestRecord;
 import com.miti99.caro.server.event.request.JoinRoomRequestRecord;
+import com.miti99.caro.server.room.ExitReason;
+import com.miti99.caro.server.room.GameFlow;
+import com.miti99.caro.server.room.RoomMembership;
+import com.miti99.caro.server.room.RoomMessages;
 
 public final class JoinRoomHandler {
 
@@ -31,48 +30,32 @@ public final class JoinRoomHandler {
             return;
         }
 
-        // Gomoku is 2-player
-        if (room.getClientSideList().size() >= 2) {
+        // Gomoku is 2-player, and nobody plays against themselves
+        if (room.getClientSideList().size() >= 2 || room.isSeated(clientSide)) {
             ChannelUtils.push(clientSide.getChannel(), Response.newBuilder()
                     .setRoomJoinFailFull(RoomJoinFailFullResponse.newBuilder()
                             .setRoomId(room.getId())
-                            .setRoomOwner(room.getRoomOwner() == null ? "" : room.getRoomOwner()))
+                            .setRoomOwner(room.getRoomOwner()))
                     .build());
             return;
         }
 
-        clientSide.setStatus(ClientStatus.READY);
-        clientSide.setRoomId(room.getId());
-
-        LinkedList<ClientSide> roomClientList = room.getClientSideList();
-        roomClientList.add(clientSide);
-        room.getClientSideMap().put(clientSide.getId(), clientSide);
-        room.setStatus(RoomStatus.WAIT);
+        RoomMembership.leaveCurrentRoom(clientSide, ExitReason.LEFT);
+        ClientSide owner = room.getClientSideList().getFirst();
+        RoomMembership.seat(room, clientSide);
 
         Response joinSuccess = Response.newBuilder()
                 .setRoomJoinSuccess(RoomJoinSuccessResponse.newBuilder()
                         .setClientId(clientSide.getId())
-                        .setClientNickname(clientSide.getNickname() == null ? "" : clientSide.getNickname())
+                        .setClientNickname(RoomMessages.nicknameOf(clientSide))
                         .setRoomId(room.getId())
-                        .setRoomOwner(room.getRoomOwner() == null ? "" : room.getRoomOwner())
-                        .setRoomClientCount(roomClientList.size()))
+                        .setRoomOwner(room.getRoomOwner())
+                        .setRoomClientCount(room.getClientSideList().size()))
                 .build();
-
-        for (ClientSide client : room.getClientSideMap().values()) {
-            if (client.getChannel() != null) {
-                ChannelUtils.push(client.getChannel(), joinSuccess);
-            }
+        for (ClientSide client : room.getClientSideList()) {
+            ChannelUtils.push(client.getChannel(), joinSuccess);
         }
 
-        // Auto-start when 2 players joined
-        if (roomClientList.size() == 2) {
-            GameStartingHandler.handle(clientSide, new GameStartingRequestRecord());
-            return;
-        }
-
-        // Notify spectators (legacy behaviour: same typed message, watcher receives join notice)
-        for (ClientSide watcher : room.getWatcherList()) {
-            ChannelUtils.push(watcher.getChannel(), joinSuccess);
-        }
+        GameFlow.start(room, owner.getId(), clientSide.getId());
     }
 }

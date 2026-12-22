@@ -6,14 +6,17 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "proto:gen": "pbjs -t static-module -w es6 -o src/generated/protocol.js ../server/src/main/proto/request.proto ../server/src/main/proto/response.proto && pbts -o src/generated/protocol.d.ts src/generated/protocol.js"
+    "proto:gen": "pbjs -t static-module -w es6 -o src/generated/protocol.js ../server/src/main/proto/request.proto ../server/src/main/proto/response.proto && pbts -o src/generated/protocol.d.ts src/generated/protocol.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "phaser": "^3.87.0",
     "protobufjs": "^7.5.4"
   },
   "devDependencies": {
+    "jsdom": "^31.3.0",
     "protobufjs-cli": "^1.1.3",
-    "vite": "^6.3.1"
+    "vite": "^6.3.1",
+    "vitest": "^5.1.2"
   }
 }

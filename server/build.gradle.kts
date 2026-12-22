@@ -19,7 +19,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.netty:netty-all:4.1.128.Final")
+    implementation("io.netty:netty-all:4.1.142.Final")
     implementation("com.google.protobuf:protobuf-java:3.25.5")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))

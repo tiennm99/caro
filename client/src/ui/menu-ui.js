@@ -7,13 +7,18 @@ import { connectionService } from '../services/connection-service.js';
 import { eventBus } from '../services/event-bus.js';
 import { gameState } from '../services/game-state-service.js';
 import { ClientEventCode } from '../config/protocol-constants.js';
-import { showToast } from './game-ui.js';
+import { loadNickname } from '../services/preferences.js';
+import { isValidNickname, MAX_NICKNAME_LENGTH, NICKNAME_RULE } from '../game/nickname.js';
+import { canJoin, canWatch, sortRooms } from '../game/room-list.js';
+import { escapeHtml } from './escape-html.js';
+import { leaveRoom } from './session-ui.js';
+import { showToast } from './toast.js';
 
 const overlay = () => document.getElementById('ui-overlay');
 
 /**
  * Show a screen in the overlay.
- * @param {string} html
+ * @param {string} html - text from players or the server must go through escapeHtml
  */
 function showOverlay(html) {
   const el = overlay();
@@ -30,13 +35,12 @@ export function hideOverlay() {
 
 /** Show nickname entry screen. */
 export function showNicknameScreen() {
-  // Server enforces 1..10 chars (see ServerEventListener_CODE_CLIENT_NICKNAME_SET).
-  // Keep client limit in lockstep to avoid silent rejection + nickname desync.
   showOverlay(`
     <div class="menu-panel">
       <h1 class="menu-title">Gomoku</h1>
       <p class="menu-subtitle">Five in a row wins</p>
-      <input type="text" id="input-nickname" class="menu-input" placeholder="Enter nickname (max 10)…" maxlength="10" />
+      <input type="text" id="input-nickname" class="menu-input" placeholder="Enter nickname (max ${MAX_NICKNAME_LENGTH})…"
+        maxlength="${MAX_NICKNAME_LENGTH}" value="${escapeHtml(loadNickname())}" />
       <button id="btn-play" class="menu-btn primary">Play</button>
     </div>
   `);
@@ -44,7 +48,10 @@ export function showNicknameScreen() {
   const btn = document.getElementById('btn-play');
   const submit = () => {
     const name = input.value.trim();
-    if (!name || name.length > 10) return;
+    if (!isValidNickname(name)) {
+      showToast(NICKNAME_RULE, 'error');
+      return;
+    }
     gameState.nickname = name;
     connectionService.sendNickname(name);
   };
@@ -58,7 +65,7 @@ export function showLobby() {
   showOverlay(`
     <div class="menu-panel">
       <h2 class="menu-title">Lobby</h2>
-      <p class="menu-subtitle">Welcome, <span class="accent">${gameState.nickname}</span></p>
+      <p class="menu-subtitle">Welcome, <span class="accent">${escapeHtml(gameState.nickname)}</span></p>
       <button id="btn-pvp" class="menu-btn primary">Player vs Player</button>
       <button id="btn-pve" class="menu-btn primary">Player vs AI</button>
     </div>
@@ -110,33 +117,48 @@ function showPveMenu() {
   document.getElementById('btn-back').addEventListener('click', showLobby);
 }
 
+const ROOM_STATUS_LABELS = Object.freeze({ WAITING: 'Waiting', PLAYING: 'Playing', FINISHED: 'Finished' });
+const ROOM_TYPE_LABELS = Object.freeze({ PVP: 'PvP', PVE: 'AI' });
+
+/**
+ * @param {import('../game/room-list.js').RoomSummary} room
+ * @returns {string}
+ */
+function roomRow(room) {
+  const status = escapeHtml(ROOM_STATUS_LABELS[room.status] || room.status);
+  const type = escapeHtml(ROOM_TYPE_LABELS[room.roomType] || room.roomType);
+  const id = escapeHtml(room.roomId);
+  return `
+    <tr>
+      <td>${id}</td>
+      <td class="room-owner">${escapeHtml(room.roomOwner)}</td>
+      <td>${escapeHtml(room.roomClientCount)}/2</td>
+      <td>${status} · ${type}</td>
+      <td>
+        ${canJoin(room) ? `<button class="menu-btn small primary" data-join="${id}">Join</button>` : ''}
+        ${canWatch(room) ? `<button class="menu-btn small secondary" data-watch="${id}">Watch</button>` : ''}
+      </td>
+    </tr>`;
+}
+
 /**
  * Show room list.
- * @param {{ rooms?: Array }} payload - ShowRoomsResponse payload (rooms may be
- *   undefined when protobufjs strips the empty repeated field)
+ * @param {{ rooms: import('../game/room-list.js').RoomSummary[] }} payload
  */
 export function showRoomList(payload) {
-  const rows = (payload && Array.isArray(payload.rooms)) ? payload.rooms : [];
-  const tableRows = rows.length === 0
-    ? '<tr><td colspan="4" class="empty-state">No rooms available</td></tr>'
-    : rows.map(r => `
-        <tr>
-          <td>${r.roomId || r.id}</td>
-          <td>${r.roomOwner || ''}</td>
-          <td>${r.roomClientCount || 0}/2</td>
-          <td>
-            <button class="menu-btn small primary" data-join="${r.roomId || r.id}">Join</button>
-            <button class="menu-btn small secondary" data-watch="${r.roomId || r.id}">Watch</button>
-          </td>
-        </tr>`).join('');
+  const tableRows = payload.rooms.length === 0
+    ? '<tr><td colspan="5" class="empty-state">No rooms available</td></tr>'
+    : sortRooms(payload.rooms).map(roomRow).join('');
 
   showOverlay(`
     <div class="menu-panel wide">
       <h2 class="menu-title">Available Rooms</h2>
-      <table class="room-table">
-        <thead><tr><th>ID</th><th>Owner</th><th>Players</th><th>Actions</th></tr></thead>
-        <tbody>${tableRows}</tbody>
-      </table>
+      <div class="room-list">
+        <table class="room-table">
+          <thead><tr><th>ID</th><th>Owner</th><th>Players</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
       <div class="menu-row">
         <button id="btn-refresh" class="menu-btn secondary">↻ Refresh</button>
         <button id="btn-back" class="menu-btn ghost">← Back</button>
@@ -155,50 +177,61 @@ export function showRoomList(payload) {
   document.getElementById('btn-back').addEventListener('click', showPvpMenu);
 }
 
-/** Show waiting room. */
-export function showWaitingRoom() {
+/**
+ * Show a waiting screen with a Leave button.
+ * @param {string} title - plain text
+ * @param {string} subject - trusted HTML
+ * @param {string} message - plain text
+ */
+function showWaitingScreen(title, subject, message) {
   showOverlay(`
     <div class="menu-panel">
-      <h2 class="menu-title">Waiting Room</h2>
-      <p>Room ID: <span class="accent">${gameState.roomId}</span></p>
+      <h2 class="menu-title">${escapeHtml(title)}</h2>
+      <p>${subject}</p>
       <div class="spinner"></div>
-      <p class="menu-subtitle">Waiting for opponent…</p>
+      <p class="menu-subtitle">${escapeHtml(message)}</p>
       <button id="btn-leave" class="menu-btn danger">Leave</button>
     </div>
   `);
-  document.getElementById('btn-leave').addEventListener('click', () => {
-    connectionService.sendClientExit();
-  });
+  document.getElementById('btn-leave').addEventListener('click', leaveRoom);
+}
+
+/** Show waiting room. */
+export function showWaitingRoom() {
+  showWaitingScreen(
+    'Waiting Room',
+    `Room ID: <span class="accent">${escapeHtml(gameState.roomId)}</span>`,
+    'Waiting for opponent…'
+  );
+}
+
+/**
+ * Show the screen for a spectator whose room has no game yet.
+ * @param {string} owner
+ */
+export function showSpectatorWaitingRoom(owner) {
+  showWaitingScreen(
+    'Spectating',
+    `Room of <span class="accent">${escapeHtml(owner)}</span>`,
+    'Waiting for the game to start…'
+  );
 }
 
 // Register server event handlers for menu navigation
-eventBus.on(ClientEventCode.SHOW_OPTIONS, showLobby);
 eventBus.on(ClientEventCode.SHOW_ROOMS, showRoomList);
-eventBus.on(ClientEventCode.ROOM_CREATE_SUCCESS, (data) => {
-  gameState.roomId = data.id;
-  showWaitingRoom();
-});
-eventBus.on(ClientEventCode.CLIENT_EXIT, showLobby);
-eventBus.on(ClientEventCode.CLIENT_KICK, showLobby);
+eventBus.on(ClientEventCode.ROOM_CREATE_SUCCESS, showWaitingRoom);
 
-// Spectator entry: server acknowledges with WatchGameSuccessResponse, then
-// immediately follows with a GameStartingResponse + replayed GameMoveSuccess
-// events. Flip the spectator flag here so the existing GAME_STARTING handlers
-// (menu-scene + game-state-service) transition to GameScene without allowing
-// click input. The replayed moves populate gameState.moves before GameScene
-// creates, so its create() path will render all existing stones.
-eventBus.on(ClientEventCode.GAME_WATCH_SUCCESSFUL, () => {
-  gameState.isSpectating = true;
+// For a room with a game, GAME_STARTING and the moves so far follow at once and
+// menu-scene takes over; without one, nothing else arrives until it begins.
+eventBus.on(ClientEventCode.GAME_WATCH_SUCCESSFUL, (data) => {
+  if (data.status === 'WAITING') showSpectatorWaitingRoom(data.owner);
 });
 
-// Server emits NICKNAME_SET with invalidLength=0 on first connect to prompt
-// the user, and with invalidLength>0 as a rejection when a nickname submission
-// fails length validation. Only treat nonzero invalidLength as an error.
+// Server emits NICKNAME_SET with invalidLength=0 on connect to prompt the user,
+// and with invalidLength>0 when it rejects a submitted nickname.
 eventBus.on(ClientEventCode.NICKNAME_SET, (data) => {
-  const invalidLength = data && typeof data === 'object' ? (data.invalidLength || 0) : 0;
-  if (invalidLength > 0) {
-    showToast(`Nickname must be 1–10 characters (got ${invalidLength})`, 'error');
-    gameState.nickname = '';
-    showNicknameScreen();
-  }
+  if (data.invalidLength === 0) return;
+  showToast(NICKNAME_RULE, 'error');
+  gameState.nickname = '';
+  showNicknameScreen();
 });

@@ -3,15 +3,15 @@ package com.miti99.caro.server.event.handler;
 import com.miti99.caro.common.channel.ChannelUtils;
 import com.miti99.caro.common.entity.ClientSide;
 import com.miti99.caro.common.entity.Room;
-import com.miti99.caro.common.enums.ClientRole;
-import com.miti99.caro.common.enums.ClientStatus;
-import com.miti99.caro.common.enums.RoomStatus;
 import com.miti99.caro.common.enums.RoomType;
 import com.miti99.caro.protocol.PveDifficultyNotSupportResponse;
 import com.miti99.caro.protocol.Response;
 import com.miti99.caro.server.ServerContains;
 import com.miti99.caro.server.event.request.CreatePveRoomRequestRecord;
-import com.miti99.caro.server.event.request.GameStartingRequestRecord;
+import com.miti99.caro.server.room.ExitReason;
+import com.miti99.caro.server.room.GameFlow;
+import com.miti99.caro.server.room.RoomMembership;
+import com.miti99.caro.server.room.RoomMessages;
 
 public final class CreatePveRoomHandler {
 
@@ -26,34 +26,21 @@ public final class CreatePveRoomHandler {
                     .build());
             return;
         }
+        RoomMembership.leaveCurrentRoom(clientSide, ExitReason.LEFT);
 
         Room room = new Room(ServerContains.getServerId());
         room.setType(RoomType.PVE);
-        room.setStatus(RoomStatus.WAIT);
-        room.setRoomOwner(clientSide.getNickname());
+        room.setRoomOwner(RoomMessages.nicknameOf(clientSide));
         room.setDifficultyCoefficient(difficulty);
-        room.setCreateTime(System.currentTimeMillis());
-        room.setLastFlushTime(System.currentTimeMillis());
+        RoomMembership.seat(room, clientSide);
 
-        // Add human player
-        room.getClientSideMap().put(clientSide.getId(), clientSide);
-        room.getClientSideList().add(clientSide);
-        clientSide.setRoomId(room.getId());
-        clientSide.setRole(ClientRole.BLACK_PLAYER);
-
-        // Add AI robot (1 robot for 2-player Gomoku)
-        ClientSide robot = new ClientSide(-ServerContains.getClientId(), ClientStatus.PLAYING, null);
+        // A robot is a seat without a channel; it is no connected client, so it stays out of the registry
+        ClientSide robot = new ClientSide(-ServerContains.getClientId(), null);
         robot.setNickname("AI_" + getDifficultyName(difficulty));
-        robot.setRole(ClientRole.WHITE_PLAYER);
-        robot.setRoomId(room.getId());
-        room.getClientSideMap().put(robot.getId(), robot);
-        room.getClientSideList().add(robot);
-        ServerContains.CLIENT_SIDE_MAP.put(robot.getId(), robot);
+        RoomMembership.seat(room, robot);
 
         ServerContains.addRoom(room);
-
-        // Auto-start game
-        GameStartingHandler.handle(clientSide, new GameStartingRequestRecord());
+        GameFlow.start(room, clientSide.getId(), robot.getId());
     }
 
     private static String getDifficultyName(int difficulty) {

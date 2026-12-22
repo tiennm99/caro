@@ -1,16 +1,15 @@
 package com.miti99.caro.server.event.handler;
 
-import com.miti99.caro.common.channel.ChannelUtils;
 import com.miti99.caro.common.entity.ClientSide;
-import com.miti99.caro.common.entity.Room;
-import com.miti99.caro.protocol.ClientExitResponse;
-import com.miti99.caro.protocol.Response;
 import com.miti99.caro.server.ServerContains;
+import com.miti99.caro.server.room.ExitReason;
+import com.miti99.caro.server.room.RoomMembership;
 
 /**
- * Triggered directly by the Netty pipeline on channel close or idle timeout —
- * NOT routed through the {@code RequestDispatcher}. There is no wire-level
- * request for this event; it is observed server-side only.
+ * Runs once on the game thread after a client's connection has closed, whatever
+ * closed it. There is no wire-level request for this event, so it does not go
+ * through the {@code RequestDispatcher}. A seated player's room closes for
+ * everyone else in it; a watcher disappears silently.
  */
 public final class ClientOfflineHandler {
 
@@ -18,35 +17,7 @@ public final class ClientOfflineHandler {
     }
 
     public static void handle(ClientSide clientSide) {
-        if (clientSide == null) {
-            return;
-        }
-        Room room = ServerContains.getRoom(clientSide.getRoomId());
-
-        if (room == null) {
-            ServerContains.CLIENT_SIDE_MAP.remove(clientSide.getId());
-            return;
-        }
-
-        if (room.getWatcherList().contains(clientSide)) {
-            room.getWatcherList().remove(clientSide);
-            return;
-        }
-
-        Response notice = Response.newBuilder()
-                .setClientExit(ClientExitResponse.newBuilder()
-                        .setRoomId(room.getId())
-                        .setExitClientId(clientSide.getId())
-                        .setExitClientNickname(clientSide.getNickname() == null ? "" : clientSide.getNickname()))
-                .build();
-
-        for (ClientSide client : room.getClientSideList()) {
-            if (client.getChannel() != null && client.getId() != clientSide.getId()) {
-                ChannelUtils.push(client.getChannel(), notice);
-                client.init();
-            }
-        }
-
-        ServerContains.removeRoom(room.getId());
+        ServerContains.CLIENT_SIDE_MAP.remove(clientSide.getId());
+        RoomMembership.leaveCurrentRoom(clientSide, ExitReason.DISCONNECTED);
     }
 }

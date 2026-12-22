@@ -18,9 +18,6 @@ export namespace miti99 {
                 /** Request setNickname */
                 setNickname?: (miti99.caro.protocol.ISetNicknameRequest|null);
 
-                /** Request setClientInfo */
-                setClientInfo?: (miti99.caro.protocol.ISetClientInfoRequest|null);
-
                 /** Request createRoom */
                 createRoom?: (miti99.caro.protocol.ICreateRoomRequest|null);
 
@@ -33,17 +30,11 @@ export namespace miti99 {
                 /** Request joinRoom */
                 joinRoom?: (miti99.caro.protocol.IJoinRoomRequest|null);
 
-                /** Request gameStarting */
-                gameStarting?: (miti99.caro.protocol.IGameStartingRequest|null);
-
                 /** Request gameReady */
                 gameReady?: (miti99.caro.protocol.IGameReadyRequest|null);
 
                 /** Request gameMove */
                 gameMove?: (miti99.caro.protocol.IGameMoveRequest|null);
-
-                /** Request gameReset */
-                gameReset?: (miti99.caro.protocol.IGameResetRequest|null);
 
                 /** Request watchGame */
                 watchGame?: (miti99.caro.protocol.IWatchGameRequest|null);
@@ -70,9 +61,6 @@ export namespace miti99 {
                 /** Request setNickname. */
                 public setNickname?: (miti99.caro.protocol.ISetNicknameRequest|null);
 
-                /** Request setClientInfo. */
-                public setClientInfo?: (miti99.caro.protocol.ISetClientInfoRequest|null);
-
                 /** Request createRoom. */
                 public createRoom?: (miti99.caro.protocol.ICreateRoomRequest|null);
 
@@ -85,17 +73,11 @@ export namespace miti99 {
                 /** Request joinRoom. */
                 public joinRoom?: (miti99.caro.protocol.IJoinRoomRequest|null);
 
-                /** Request gameStarting. */
-                public gameStarting?: (miti99.caro.protocol.IGameStartingRequest|null);
-
                 /** Request gameReady. */
                 public gameReady?: (miti99.caro.protocol.IGameReadyRequest|null);
 
                 /** Request gameMove. */
                 public gameMove?: (miti99.caro.protocol.IGameMoveRequest|null);
-
-                /** Request gameReset. */
-                public gameReset?: (miti99.caro.protocol.IGameResetRequest|null);
 
                 /** Request watchGame. */
                 public watchGame?: (miti99.caro.protocol.IWatchGameRequest|null);
@@ -107,7 +89,7 @@ export namespace miti99 {
                 public clientExit?: (miti99.caro.protocol.IClientExitRequest|null);
 
                 /** Request payload. */
-                public payload?: ("heartbeat"|"setNickname"|"setClientInfo"|"createRoom"|"createPveRoom"|"getRooms"|"joinRoom"|"gameStarting"|"gameReady"|"gameMove"|"gameReset"|"watchGame"|"watchGameExit"|"clientExit");
+                public payload?: ("heartbeat"|"setNickname"|"createRoom"|"createPveRoom"|"getRooms"|"joinRoom"|"gameReady"|"gameMove"|"watchGame"|"watchGameExit"|"clientExit");
 
                 /**
                  * Creates a new Request instance using the specified properties.
@@ -369,103 +351,6 @@ export namespace miti99 {
 
                 /**
                  * Gets the default type url for SetNicknameRequest
-                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns The default type url
-                 */
-                public static getTypeUrl(typeUrlPrefix?: string): string;
-            }
-
-            /** Properties of a SetClientInfoRequest. */
-            interface ISetClientInfoRequest {
-
-                /** SetClientInfoRequest version */
-                version?: (string|null);
-            }
-
-            /** Represents a SetClientInfoRequest. */
-            class SetClientInfoRequest implements ISetClientInfoRequest {
-
-                /**
-                 * Constructs a new SetClientInfoRequest.
-                 * @param [properties] Properties to set
-                 */
-                constructor(properties?: miti99.caro.protocol.ISetClientInfoRequest);
-
-                /** SetClientInfoRequest version. */
-                public version: string;
-
-                /**
-                 * Creates a new SetClientInfoRequest instance using the specified properties.
-                 * @param [properties] Properties to set
-                 * @returns SetClientInfoRequest instance
-                 */
-                public static create(properties?: miti99.caro.protocol.ISetClientInfoRequest): miti99.caro.protocol.SetClientInfoRequest;
-
-                /**
-                 * Encodes the specified SetClientInfoRequest message. Does not implicitly {@link miti99.caro.protocol.SetClientInfoRequest.verify|verify} messages.
-                 * @param message SetClientInfoRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encode(message: miti99.caro.protocol.ISetClientInfoRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Encodes the specified SetClientInfoRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.SetClientInfoRequest.verify|verify} messages.
-                 * @param message SetClientInfoRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encodeDelimited(message: miti99.caro.protocol.ISetClientInfoRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Decodes a SetClientInfoRequest message from the specified reader or buffer.
-                 * @param reader Reader or buffer to decode from
-                 * @param [length] Message length if known beforehand
-                 * @returns SetClientInfoRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): miti99.caro.protocol.SetClientInfoRequest;
-
-                /**
-                 * Decodes a SetClientInfoRequest message from the specified reader or buffer, length delimited.
-                 * @param reader Reader or buffer to decode from
-                 * @returns SetClientInfoRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): miti99.caro.protocol.SetClientInfoRequest;
-
-                /**
-                 * Verifies a SetClientInfoRequest message.
-                 * @param message Plain object to verify
-                 * @returns `null` if valid, otherwise the reason why it is not
-                 */
-                public static verify(message: { [k: string]: any }): (string|null);
-
-                /**
-                 * Creates a SetClientInfoRequest message from a plain object. Also converts values to their respective internal types.
-                 * @param object Plain object
-                 * @returns SetClientInfoRequest
-                 */
-                public static fromObject(object: { [k: string]: any }): miti99.caro.protocol.SetClientInfoRequest;
-
-                /**
-                 * Creates a plain object from a SetClientInfoRequest message. Also converts values to other types if specified.
-                 * @param message SetClientInfoRequest
-                 * @param [options] Conversion options
-                 * @returns Plain object
-                 */
-                public static toObject(message: miti99.caro.protocol.SetClientInfoRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                /**
-                 * Converts this SetClientInfoRequest to JSON.
-                 * @returns JSON object
-                 */
-                public toJSON(): { [k: string]: any };
-
-                /**
-                 * Gets the default type url for SetClientInfoRequest
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */
@@ -848,97 +733,6 @@ export namespace miti99 {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
             }
 
-            /** Properties of a GameStartingRequest. */
-            interface IGameStartingRequest {
-            }
-
-            /** Represents a GameStartingRequest. */
-            class GameStartingRequest implements IGameStartingRequest {
-
-                /**
-                 * Constructs a new GameStartingRequest.
-                 * @param [properties] Properties to set
-                 */
-                constructor(properties?: miti99.caro.protocol.IGameStartingRequest);
-
-                /**
-                 * Creates a new GameStartingRequest instance using the specified properties.
-                 * @param [properties] Properties to set
-                 * @returns GameStartingRequest instance
-                 */
-                public static create(properties?: miti99.caro.protocol.IGameStartingRequest): miti99.caro.protocol.GameStartingRequest;
-
-                /**
-                 * Encodes the specified GameStartingRequest message. Does not implicitly {@link miti99.caro.protocol.GameStartingRequest.verify|verify} messages.
-                 * @param message GameStartingRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encode(message: miti99.caro.protocol.IGameStartingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Encodes the specified GameStartingRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.GameStartingRequest.verify|verify} messages.
-                 * @param message GameStartingRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encodeDelimited(message: miti99.caro.protocol.IGameStartingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Decodes a GameStartingRequest message from the specified reader or buffer.
-                 * @param reader Reader or buffer to decode from
-                 * @param [length] Message length if known beforehand
-                 * @returns GameStartingRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): miti99.caro.protocol.GameStartingRequest;
-
-                /**
-                 * Decodes a GameStartingRequest message from the specified reader or buffer, length delimited.
-                 * @param reader Reader or buffer to decode from
-                 * @returns GameStartingRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): miti99.caro.protocol.GameStartingRequest;
-
-                /**
-                 * Verifies a GameStartingRequest message.
-                 * @param message Plain object to verify
-                 * @returns `null` if valid, otherwise the reason why it is not
-                 */
-                public static verify(message: { [k: string]: any }): (string|null);
-
-                /**
-                 * Creates a GameStartingRequest message from a plain object. Also converts values to their respective internal types.
-                 * @param object Plain object
-                 * @returns GameStartingRequest
-                 */
-                public static fromObject(object: { [k: string]: any }): miti99.caro.protocol.GameStartingRequest;
-
-                /**
-                 * Creates a plain object from a GameStartingRequest message. Also converts values to other types if specified.
-                 * @param message GameStartingRequest
-                 * @param [options] Conversion options
-                 * @returns Plain object
-                 */
-                public static toObject(message: miti99.caro.protocol.GameStartingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                /**
-                 * Converts this GameStartingRequest to JSON.
-                 * @returns JSON object
-                 */
-                public toJSON(): { [k: string]: any };
-
-                /**
-                 * Gets the default type url for GameStartingRequest
-                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns The default type url
-                 */
-                public static getTypeUrl(typeUrlPrefix?: string): string;
-            }
-
             /** Properties of a GameReadyRequest. */
             interface IGameReadyRequest {
             }
@@ -1127,97 +921,6 @@ export namespace miti99 {
 
                 /**
                  * Gets the default type url for GameMoveRequest
-                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns The default type url
-                 */
-                public static getTypeUrl(typeUrlPrefix?: string): string;
-            }
-
-            /** Properties of a GameResetRequest. */
-            interface IGameResetRequest {
-            }
-
-            /** Represents a GameResetRequest. */
-            class GameResetRequest implements IGameResetRequest {
-
-                /**
-                 * Constructs a new GameResetRequest.
-                 * @param [properties] Properties to set
-                 */
-                constructor(properties?: miti99.caro.protocol.IGameResetRequest);
-
-                /**
-                 * Creates a new GameResetRequest instance using the specified properties.
-                 * @param [properties] Properties to set
-                 * @returns GameResetRequest instance
-                 */
-                public static create(properties?: miti99.caro.protocol.IGameResetRequest): miti99.caro.protocol.GameResetRequest;
-
-                /**
-                 * Encodes the specified GameResetRequest message. Does not implicitly {@link miti99.caro.protocol.GameResetRequest.verify|verify} messages.
-                 * @param message GameResetRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encode(message: miti99.caro.protocol.IGameResetRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Encodes the specified GameResetRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.GameResetRequest.verify|verify} messages.
-                 * @param message GameResetRequest message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encodeDelimited(message: miti99.caro.protocol.IGameResetRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Decodes a GameResetRequest message from the specified reader or buffer.
-                 * @param reader Reader or buffer to decode from
-                 * @param [length] Message length if known beforehand
-                 * @returns GameResetRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): miti99.caro.protocol.GameResetRequest;
-
-                /**
-                 * Decodes a GameResetRequest message from the specified reader or buffer, length delimited.
-                 * @param reader Reader or buffer to decode from
-                 * @returns GameResetRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): miti99.caro.protocol.GameResetRequest;
-
-                /**
-                 * Verifies a GameResetRequest message.
-                 * @param message Plain object to verify
-                 * @returns `null` if valid, otherwise the reason why it is not
-                 */
-                public static verify(message: { [k: string]: any }): (string|null);
-
-                /**
-                 * Creates a GameResetRequest message from a plain object. Also converts values to their respective internal types.
-                 * @param object Plain object
-                 * @returns GameResetRequest
-                 */
-                public static fromObject(object: { [k: string]: any }): miti99.caro.protocol.GameResetRequest;
-
-                /**
-                 * Creates a plain object from a GameResetRequest message. Also converts values to other types if specified.
-                 * @param message GameResetRequest
-                 * @param [options] Conversion options
-                 * @returns Plain object
-                 */
-                public static toObject(message: miti99.caro.protocol.GameResetRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                /**
-                 * Converts this GameResetRequest to JSON.
-                 * @returns JSON object
-                 */
-                public toJSON(): { [k: string]: any };
-
-                /**
-                 * Gets the default type url for GameResetRequest
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */
@@ -2016,6 +1719,9 @@ export namespace miti99 {
 
                 /** RoomSummary roomType */
                 roomType?: (string|null);
+
+                /** RoomSummary status */
+                status?: (string|null);
             }
 
             /** Represents a RoomSummary. */
@@ -2038,6 +1744,9 @@ export namespace miti99 {
 
                 /** RoomSummary roomType. */
                 public roomType: string;
+
+                /** RoomSummary status. */
+                public status: string;
 
                 /**
                  * Creates a new RoomSummary instance using the specified properties.
@@ -3764,6 +3473,9 @@ export namespace miti99 {
 
                 /** ClientExitResponse exitClientNickname */
                 exitClientNickname?: (string|null);
+
+                /** ClientExitResponse reason */
+                reason?: (string|null);
             }
 
             /** Represents a ClientExitResponse. */
@@ -3783,6 +3495,9 @@ export namespace miti99 {
 
                 /** ClientExitResponse exitClientNickname. */
                 public exitClientNickname: string;
+
+                /** ClientExitResponse reason. */
+                public reason: string;
 
                 /**
                  * Creates a new ClientExitResponse instance using the specified properties.

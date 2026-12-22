@@ -39,7 +39,8 @@ class EventBus {
   emit(event, data) {
     const set = this._listeners.get(event);
     if (!set) return;
-    for (const cb of set) {
+    // Iterate a copy: a handler may start a scene that subscribes to this event.
+    for (const cb of [...set]) {
       try { cb(data); } catch (e) { console.error(`EventBus error [${event}]:`, e); }
     }
   }

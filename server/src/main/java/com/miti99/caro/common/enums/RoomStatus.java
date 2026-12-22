@@ -1,13 +1,15 @@
 package com.miti99.caro.common.enums;
 
+/** Room lifecycle. The constant names are sent to clients as they are. */
 public enum RoomStatus {
 
-	BLANK("Idle"),
+	/** Fewer than two seated players, no game yet. */
+	WAITING("Waiting"),
 
-	WAIT("Waiting"),
+	PLAYING("Playing"),
 
-	STARTING("Starting"),
-
+	/** The game is over and the room is open for a rematch. */
+	FINISHED("Finished"),
 
 	;
 

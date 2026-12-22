@@ -1,65 +1,38 @@
 package com.miti99.caro.server.timer;
 
-import java.util.Map;
-import java.util.TimerTask;
+import java.util.concurrent.TimeUnit;
 
-import com.miti99.caro.common.entity.ClientSide;
 import com.miti99.caro.common.entity.Room;
-import com.miti99.caro.common.enums.RoomStatus;
 import com.miti99.caro.common.print.SimplePrinter;
 import com.miti99.caro.server.ServerContains;
-import com.miti99.caro.server.event.handler.ClientExitHandler;
-import com.miti99.caro.server.event.request.ClientExitRequestRecord;
+import com.miti99.caro.server.room.ExitReason;
+import com.miti99.caro.server.room.RoomMembership;
 
 /**
- * Periodically cleans up idle or expired rooms.
+ * Closes the rooms where nothing has happened for a while. Runs on the game thread.
  */
-public class RoomClearTask extends TimerTask {
+public class RoomClearTask implements Runnable {
 
-	// Room wait time after creation: 100s
-	private static final long waitingStatusInterval = 1000 * 100;
+	public static final long IDLE_LIMIT_MILLIS = TimeUnit.MINUTES.toMillis(10);
 
-	// Room live time: 20 minutes
-	private static final long liveTime = 1000 * 60 * 20;
+	private final long idleLimitMillis;
+
+	public RoomClearTask() {
+		this(IDLE_LIMIT_MILLIS);
+	}
+
+	public RoomClearTask(long idleLimitMillis) {
+		this.idleLimitMillis = idleLimitMillis;
+	}
 
 	@Override
 	public void run() {
-		try {
-			doing();
-		} catch (Exception e) {
-			SimplePrinter.serverLog(e.getMessage());
-		}
-	}
-
-	public void doing() {
-		Map<Integer, Room> rooms = ServerContains.getRoomMap();
-		if (rooms == null || rooms.isEmpty()) {
-			return;
-		}
-
-		long now = System.currentTimeMillis();
-		for (Room room : rooms.values()) {
-			long alreadyLiveTime = now - room.getCreateTime();
-			if (alreadyLiveTime > liveTime) {
-				SimplePrinter.serverLog("room " + room.getId() + " live time overflow, closed!");
-				closeRoom(room);
-				continue;
+		long now = ServerContains.now();
+		for (Room room : ServerContains.getRoomMap().values()) {
+			if (now - room.getLastActivityTime() >= idleLimitMillis) {
+				SimplePrinter.serverLog("room " + room.getId() + " has been idle for too long, closed!");
+				RoomMembership.closeRoom(room, null, ExitReason.IDLE_TIMEOUT);
 			}
-
-			long diff = now - room.getLastFlushTime();
-			if (room.getStatus() != RoomStatus.STARTING && diff > waitingStatusInterval) {
-				SimplePrinter.serverLog("room " + room.getId() + " waiting time overflow, closed!");
-				closeRoom(room);
-			}
-		}
-	}
-
-	private void closeRoom(Room room) {
-		if (!room.getClientSideList().isEmpty()) {
-			ClientSide first = room.getClientSideList().get(0);
-			ClientExitHandler.handle(first, new ClientExitRequestRecord());
-		} else {
-			ServerContains.removeRoom(room.getId());
 		}
 	}
 }

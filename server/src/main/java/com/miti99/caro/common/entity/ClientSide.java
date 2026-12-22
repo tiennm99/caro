@@ -1,7 +1,5 @@
 package com.miti99.caro.common.entity;
 
-import com.miti99.caro.common.enums.ClientRole;
-import com.miti99.caro.common.enums.ClientStatus;
 
 import io.netty.channel.Channel;
 
@@ -9,37 +7,18 @@ public class ClientSide {
 
 	private int id;
 
+	/** Room the client is seated in or watching, 0 when it is in none. */
 	private int roomId;
 
 	private String nickname;
 
-	private ClientStatus status;
-
-	private ClientRole role;
-
 	private transient Channel channel;
-
-	private String version;
 
 	public ClientSide() {}
 
-	public ClientSide(int id, ClientStatus status, Channel channel) {
+	public ClientSide(int id, Channel channel) {
 		this.id = id;
-		this.status = status;
 		this.channel = channel;
-	}
-
-	public void init() {
-		roomId = 0;
-		status = ClientStatus.TO_CHOOSE;
-	}
-
-	public final ClientRole getRole() {
-		return role;
-	}
-
-	public final void setRole(ClientRole role) {
-		this.role = role;
 	}
 
 	public final String getNickname() {
@@ -66,28 +45,12 @@ public class ClientSide {
 		this.roomId = roomId;
 	}
 
-	public final ClientStatus getStatus() {
-		return status;
-	}
-
-	public final void setStatus(ClientStatus status) {
-		this.status = status;
-	}
-
 	public final int getId() {
 		return id;
 	}
 
 	public final void setId(int id) {
 		this.id = id;
-	}
-
-	public String getVersion() {
-		return version;
-	}
-
-	public void setVersion(String version) {
-		this.version = version;
 	}
 
 	@Override

@@ -6,13 +6,20 @@
 
 import Phaser from 'phaser';
 import { Board } from '../objects/board.js';
-import { Stone, createLastMoveMarker } from '../objects/stone.js';
+import { Stone, createLastMoveMarker, createWinMarker } from '../objects/stone.js';
 import { eventBus } from '../services/event-bus.js';
 import { gameState } from '../services/game-state-service.js';
 import { connectionService } from '../services/connection-service.js';
-import { ClientEventCode } from '../config/protocol-constants.js';
-import { showGameHud, updateTurnIndicator, addMoveToHistory, showGameOver } from '../ui/game-ui.js';
-import { showLobby } from '../ui/menu-ui.js';
+import { playResultSound, playStoneSound } from '../services/sound-service.js';
+import { ClientEventCode, LocalEvent } from '../config/protocol-constants.js';
+import { findWinningCells } from '../game/winning-line.js';
+import {
+  showGameHud, updateTurnIndicator, addMoveToHistory, showGameOver, updateRematchState, isResultCardVisible
+} from '../ui/game-ui.js';
+import { showToast } from '../ui/toast.js';
+
+/** Time to look at the winning line before the result card covers the board. */
+const RESULT_CARD_DELAY_MS = 1000;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -28,17 +35,40 @@ export class GameScene extends Phaser.Scene {
     /** @type {{ row: number, col: number }|null} */
     this.hoverPos = null;
 
-    // Bind handlers for cleanup
-    this._onMoveSuccess = this._onMoveSuccess.bind(this);
-    this._onGameOver = this._onGameOver.bind(this);
-    this._onClientExit = this._onClientExit.bind(this);
-    this._onGameStarting = this._onGameStarting.bind(this);
+    /** @type {Phaser.GameObjects.Graphics|null} */
+    this.winMarker = null;
+    /** @type {number|undefined} */
+    this.resultTimer = undefined;
+
+    /**
+     * Event bus subscriptions, bound once so that shutdown removes the very
+     * same functions that create added.
+     * @type {[string, function][]}
+     */
+    this._listeners = [
+      [ClientEventCode.GAME_MOVE_SUCCESS, this._onMoveSuccess.bind(this)],
+      [ClientEventCode.GAME_OVER, this._onGameOver.bind(this)],
+      [ClientEventCode.GAME_READY, this._onGameReady.bind(this)],
+      [ClientEventCode.GAME_STARTING, this._onGameStarting.bind(this)],
+      [LocalEvent.ROOM_CLOSED, updateRematchState],
+      [LocalEvent.GO_TO_LOBBY, this._goToLobby.bind(this)],
+    ];
+    this._onShutdown = this._onShutdown.bind(this);
   }
 
   create() {
+    // Scenes switch on the next frame, which a background tab delays for as long
+    // as it is hidden. The game may be over and left by then.
+    if (!gameState.hasGame) {
+      this.scene.start('MenuScene');
+      return;
+    }
+
     this.board = new Board(this, 800);
     this.stones = [];
     this.lastMarker = null;
+    this.winMarker = null;
+    this.hoverPos = null;
 
     // Hover preview graphic
     this.hoverGraphic = this.add.graphics();
@@ -56,18 +86,10 @@ export class GameScene extends Phaser.Scene {
       this._placeStone(move.row, move.col, move.piece, false);
     }
 
-    // Register event handlers
-    eventBus.on(ClientEventCode.GAME_MOVE_SUCCESS, this._onMoveSuccess);
-    eventBus.on(ClientEventCode.GAME_OVER, this._onGameOver);
-    eventBus.on(ClientEventCode.CLIENT_EXIT, this._onClientExit);
-    eventBus.on(ClientEventCode.CLIENT_KICK, this._onClientExit);
-    eventBus.on(ClientEventCode.GAME_STARTING, this._onGameStarting);
+    for (const [event, handler] of this._listeners) eventBus.on(event, handler);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this._onShutdown);
 
-    // Play stone sound setup
-    this._audioCtx = null;
-    this.input.once('pointerdown', () => {
-      this._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    });
+    if (gameState.result) this._presentResult();
   }
 
   /**
@@ -91,30 +113,13 @@ export class GameScene extends Phaser.Scene {
     this.lastMarker.setDepth(15);
   }
 
-  /** @private */
-  _playStoneSound() {
-    if (!this._audioCtx) return;
-    try {
-      const osc = this._audioCtx.createOscillator();
-      const gain = this._audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(this._audioCtx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = 800;
-      gain.gain.setValueAtTime(0.12, this._audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this._audioCtx.currentTime + 0.08);
-      osc.start();
-      osc.stop(this._audioCtx.currentTime + 0.08);
-    } catch (_) { /* ignore */ }
-  }
-
   /**
    * Handle board click — send move to server.
    * @param {Phaser.Input.Pointer} pointer
    * @private
    */
   _handleClick(pointer) {
-    if (gameState.isSpectating || !gameState.isMyTurn()) return;
+    if (!gameState.canMove()) return;
     const pos = this.board.pixelToGrid(pointer.x, pointer.y);
     if (!pos) return;
     if (gameState.isOccupied(pos.row, pos.col)) return;
@@ -129,19 +134,13 @@ export class GameScene extends Phaser.Scene {
    * @private
    */
   _handleHover(pointer) {
-    if (gameState.isSpectating || !gameState.isMyTurn()) {
-      if (this.hoverPos) {
-        this.hoverGraphic.clear();
-        this.hoverPos = null;
-      }
+    if (!gameState.canMove()) {
+      this._clearHover();
       return;
     }
     const pos = this.board.pixelToGrid(pointer.x, pointer.y);
     if (!pos || gameState.isOccupied(pos.row, pos.col)) {
-      if (this.hoverPos) {
-        this.hoverGraphic.clear();
-        this.hoverPos = null;
-      }
+      this._clearHover();
       return;
     }
     // Still on the same cell — keep existing preview drawn, nothing to do.
@@ -156,6 +155,12 @@ export class GameScene extends Phaser.Scene {
     this.hoverGraphic.fillCircle(x, y, this.board.getCellSize() * 0.43);
   }
 
+  /** @private */
+  _clearHover() {
+    this.hoverGraphic.clear();
+    this.hoverPos = null;
+  }
+
   /**
    * Handle successful move from server.
    * @param {{ row: number, col: number, piece: string, playerNickname: string }} data
@@ -163,53 +168,46 @@ export class GameScene extends Phaser.Scene {
    */
   _onMoveSuccess(data) {
     this._placeStone(data.row, data.col, data.piece, true);
-    this._playStoneSound();
+    playStoneSound();
     addMoveToHistory(data);
     updateTurnIndicator();
-    this.hoverGraphic.clear();
+    this._clearHover();
+  }
+
+  /** @private */
+  _onGameOver() {
+    this._presentResult();
+    playResultSound(gameState.hasWon());
   }
 
   /**
-   * Handle game over.
-   * @param {{ result: string, winnerNickname: string }} data
+   * Mark the winning stones, then show the result card once they have been seen.
    * @private
    */
-  _onGameOver(data) {
-    showGameOver(data);
-    // Play win/lose sound. Determine outcome from result + piece, not nickname
-    // (see showGameOver comment — nickname comparison is unreliable).
-    if (!this._audioCtx) return;
-    const isWin = !gameState.isSpectating && (
-      (data.result === 'BLACK_WIN' && gameState.isBlack)
-      || (data.result === 'WHITE_WIN' && !gameState.isBlack)
-    );
-    const freq = isWin ? [523, 659, 784] : [400, 300];
-    freq.forEach((f, i) => {
-      setTimeout(() => {
-        try {
-          const osc = this._audioCtx.createOscillator();
-          const gain = this._audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(this._audioCtx.destination);
-          osc.type = isWin ? 'sine' : 'triangle';
-          osc.frequency.value = f;
-          gain.gain.setValueAtTime(0.12, this._audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this._audioCtx.currentTime + 0.2);
-          osc.start();
-          osc.stop(this._audioCtx.currentTime + 0.2);
-        } catch (_) { /* ignore */ }
-      }, i * 150);
-    });
+  _presentResult() {
+    updateTurnIndicator();
+    this._clearHover();
+    const cells = findWinningCells(gameState.moves)
+      .map(({ row, col }) => ({ x: this.board.gridX(col), y: this.board.gridY(row) }));
+    if (cells.length > 0) {
+      this.winMarker = createWinMarker(this, cells, this.board.getCellSize());
+      this.winMarker.setDepth(20);
+    }
+    this.resultTimer = setTimeout(showGameOver, RESULT_CARD_DELAY_MS);
   }
 
-  /**
-   * Handle client exit — return to menu.
-   * @private
-   */
-  _onClientExit() {
-    this._cleanup();
+  /** @private */
+  _onGameReady(data) {
+    updateRematchState();
+    if (data.clientId !== gameState.clientId && !isResultCardVisible()) {
+      showToast(`${data.clientNickname} wants a rematch`);
+    }
+  }
+
+  /** @private */
+  _goToLobby() {
+    clearTimeout(this.resultTimer);
     this.scene.start('MenuScene');
-    showLobby();
   }
 
   /**
@@ -217,24 +215,23 @@ export class GameScene extends Phaser.Scene {
    * @private
    */
   _onGameStarting() {
-    // Clear existing stones and redraw board
+    clearTimeout(this.resultTimer);
     this.stones.forEach(s => s.destroy());
     this.stones = [];
     if (this.lastMarker) { this.lastMarker.destroy(); this.lastMarker = null; }
-    this.hoverGraphic.clear();
+    if (this.winMarker) {
+      // Phaser keeps an endless tween running after its target is destroyed
+      this.tweens.killTweensOf(this.winMarker);
+      this.winMarker.destroy();
+      this.winMarker = null;
+    }
+    this._clearHover();
     showGameHud();
   }
 
   /** @private */
-  _cleanup() {
-    eventBus.off(ClientEventCode.GAME_MOVE_SUCCESS, this._onMoveSuccess);
-    eventBus.off(ClientEventCode.GAME_OVER, this._onGameOver);
-    eventBus.off(ClientEventCode.CLIENT_EXIT, this._onClientExit);
-    eventBus.off(ClientEventCode.CLIENT_KICK, this._onClientExit);
-    eventBus.off(ClientEventCode.GAME_STARTING, this._onGameStarting);
-  }
-
-  shutdown() {
-    this._cleanup();
+  _onShutdown() {
+    clearTimeout(this.resultTimer);
+    for (const [event, handler] of this._listeners) eventBus.off(event, handler);
   }
 }

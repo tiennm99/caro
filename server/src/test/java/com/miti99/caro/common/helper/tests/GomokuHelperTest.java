@@ -176,10 +176,10 @@ public class GomokuHelperTest {
 			board.makeMove(7, col, PieceType.BLACK);
 		}
 		assertEquals(GameResult.BLACK_WIN, board.getResult());
-		// Position (7,5) is valid but game is over — makeMove should still work at board level
-		// (game-over enforcement is at GomokuHelper/server level, not Board level)
-		// Board is a low-level data structure; it doesn't enforce game-over
-		assertTrue(board.makeMove(7, 5, PieceType.WHITE));
+		// The cell is free, but a decided board takes no more stones
+		assertFalse(board.makeMove(7, 5, PieceType.WHITE));
+		assertEquals(GameResult.BLACK_WIN, board.getResult());
+		assertEquals(5, board.getMoveCount());
 	}
 
 	// --- Room: turn management ---

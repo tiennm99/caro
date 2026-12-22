@@ -5,7 +5,7 @@
  */
 
 import { eventBus } from './event-bus.js';
-import { ClientEventCode } from '../config/protocol-constants.js';
+import { ClientEventCode, LocalEvent } from '../config/protocol-constants.js';
 
 /**
  * @typedef {Object} MoveEntry
@@ -22,8 +22,22 @@ class GameStateService {
     this.clientId = null;
     /** @type {string} */
     this.nickname = '';
+    /** @type {boolean} - false from a dropped socket until the server has greeted the new one */
+    this.connected = false;
     /** @type {number|null} */
     this.roomId = null;
+    /** @type {boolean} - seated in or watching a room the server still holds */
+    this.inRoom = false;
+    /** @type {boolean} - a game has started and is still on screen, finished or not */
+    this.hasGame = false;
+    /** @type {string} - why the room closed after the game was over, or empty */
+    this.roomClosedNote = '';
+    /** @type {{ result: string, winnerNickname: string }|null} - set once the game is over */
+    this.result = null;
+    /** @type {boolean} */
+    this.myRematchVote = false;
+    /** @type {string|null} - nickname of the other player asking for a rematch */
+    this.rematchRequestedBy = null;
     /** @type {boolean} */
     this.isBlack = false;
     /** @type {boolean} */
@@ -48,14 +62,37 @@ class GameStateService {
 
   /** @returns {boolean} */
   isMyTurn() {
-    if (this.isSpectating) return false;
+    if (this.isSpectating || this.result) return false;
     const myPiece = this.isBlack ? 'BLACK' : 'WHITE';
     return this.currentTurn === myPiece;
   }
 
-  /** Reset room and game state (on exit/kick). */
+  /** @returns {boolean} true when a click on the board may be sent as a move */
+  canMove() {
+    return this.connected && this.inRoom && this.isMyTurn();
+  }
+
+  /** @returns {boolean} true when the finished game was won by this client */
+  hasWon() {
+    if (this.isSpectating || !this.result) return false;
+    return this.result.result === (this.isBlack ? 'BLACK_WIN' : 'WHITE_WIN');
+  }
+
+  /** @returns {string} */
+  currentPlayerNickname() {
+    return this.currentTurn === 'BLACK' ? this.blackPlayerNickname : this.whitePlayerNickname;
+  }
+
+  /** @returns {string} */
+  opponentNickname() {
+    return this.isBlack ? this.whitePlayerNickname : this.blackPlayerNickname;
+  }
+
+  /** Reset room and game state (on exit or a lost connection). */
   reset() {
     this.roomId = null;
+    this.inRoom = false;
+    this.hasGame = false;
     this.isSpectating = false;
     this.resetBoard();
   }
@@ -69,6 +106,10 @@ class GameStateService {
     this.whitePlayerNickname = '';
     this.blackPlayerId = -1;
     this.whitePlayerId = -1;
+    this.result = null;
+    this.roomClosedNote = '';
+    this.myRematchVote = false;
+    this.rematchRequestedBy = null;
   }
 
   /**
@@ -84,18 +125,36 @@ class GameStateService {
   /** @private */
   _registerHandlers() {
     eventBus.on(ClientEventCode.CLIENT_CONNECT, (data) => {
-      this.clientId = (data && typeof data === 'object') ? data.clientId : parseInt(data, 10);
+      this.clientId = data.clientId;
+      this.connected = true;
+    });
+
+    eventBus.on(LocalEvent.WS_DISCONNECTED, () => { this.connected = false; });
+
+    eventBus.on(ClientEventCode.ROOM_CREATE_SUCCESS, (data) => {
+      this.reset();
+      this.roomId = data.id;
+      this.inRoom = true;
+    });
+
+    eventBus.on(ClientEventCode.GAME_WATCH_SUCCESSFUL, () => {
+      this.reset();
+      this.inRoom = true;
+      this.isSpectating = true;
     });
 
     eventBus.on(ClientEventCode.GAME_STARTING, (data) => {
       this.resetBoard();
       this.roomId = data.roomId;
+      this.inRoom = true;
+      this.hasGame = true;
       this.blackPlayerId = data.blackPlayerId;
       this.blackPlayerNickname = data.blackPlayerNickname;
       this.whitePlayerId = data.whitePlayerId;
       this.whitePlayerNickname = data.whitePlayerNickname;
       this.boardSize = data.boardSize || 15;
       this.isBlack = (this.clientId === data.blackPlayerId);
+      this.isSpectating = !this.isBlack && this.clientId !== data.whitePlayerId;
       this.currentTurn = 'BLACK';
     });
 
@@ -104,8 +163,12 @@ class GameStateService {
       this.currentTurn = (data.piece === 'BLACK') ? 'WHITE' : 'BLACK';
     });
 
-    eventBus.on(ClientEventCode.CLIENT_EXIT, () => this.reset());
-    eventBus.on(ClientEventCode.CLIENT_KICK, () => this.reset());
+    eventBus.on(ClientEventCode.GAME_OVER, (data) => { this.result = data; });
+
+    eventBus.on(ClientEventCode.GAME_READY, (data) => {
+      if (data.clientId === this.clientId) this.myRematchVote = true;
+      else this.rematchRequestedBy = data.clientNickname;
+    });
   }
 }
 

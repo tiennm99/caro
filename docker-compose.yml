@@ -5,7 +5,7 @@ services:
       dockerfile: server/Dockerfile
     container_name: caro-server
     ports:
-      - "1999:1999"  # WebSocket (typed protobuf binary frames)
+      - "1999:1999"  # Direct WebSocket access; the web client goes through port 8080
     restart: unless-stopped
 
   client:
@@ -13,6 +13,8 @@ services:
       context: ./client
       dockerfile: Dockerfile
     container_name: caro-client
+    environment:
+      CARO_SERVER_ADDR: server:1999  # nginx proxies /ratel here
     ports:
       - "8080:80"
     depends_on:

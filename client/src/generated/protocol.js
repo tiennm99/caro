@@ -42,15 +42,12 @@ export const miti99 = $root.miti99 = (() => {
                  * @interface IRequest
                  * @property {miti99.caro.protocol.IHeartbeatRequest|null} [heartbeat] Request heartbeat
                  * @property {miti99.caro.protocol.ISetNicknameRequest|null} [setNickname] Request setNickname
-                 * @property {miti99.caro.protocol.ISetClientInfoRequest|null} [setClientInfo] Request setClientInfo
                  * @property {miti99.caro.protocol.ICreateRoomRequest|null} [createRoom] Request createRoom
                  * @property {miti99.caro.protocol.ICreatePveRoomRequest|null} [createPveRoom] Request createPveRoom
                  * @property {miti99.caro.protocol.IGetRoomsRequest|null} [getRooms] Request getRooms
                  * @property {miti99.caro.protocol.IJoinRoomRequest|null} [joinRoom] Request joinRoom
-                 * @property {miti99.caro.protocol.IGameStartingRequest|null} [gameStarting] Request gameStarting
                  * @property {miti99.caro.protocol.IGameReadyRequest|null} [gameReady] Request gameReady
                  * @property {miti99.caro.protocol.IGameMoveRequest|null} [gameMove] Request gameMove
-                 * @property {miti99.caro.protocol.IGameResetRequest|null} [gameReset] Request gameReset
                  * @property {miti99.caro.protocol.IWatchGameRequest|null} [watchGame] Request watchGame
                  * @property {miti99.caro.protocol.IWatchGameExitRequest|null} [watchGameExit] Request watchGameExit
                  * @property {miti99.caro.protocol.IClientExitRequest|null} [clientExit] Request clientExit
@@ -67,7 +64,7 @@ export const miti99 = $root.miti99 = (() => {
                 function Request(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -86,14 +83,6 @@ export const miti99 = $root.miti99 = (() => {
                  * @instance
                  */
                 Request.prototype.setNickname = null;
-
-                /**
-                 * Request setClientInfo.
-                 * @member {miti99.caro.protocol.ISetClientInfoRequest|null|undefined} setClientInfo
-                 * @memberof miti99.caro.protocol.Request
-                 * @instance
-                 */
-                Request.prototype.setClientInfo = null;
 
                 /**
                  * Request createRoom.
@@ -128,14 +117,6 @@ export const miti99 = $root.miti99 = (() => {
                 Request.prototype.joinRoom = null;
 
                 /**
-                 * Request gameStarting.
-                 * @member {miti99.caro.protocol.IGameStartingRequest|null|undefined} gameStarting
-                 * @memberof miti99.caro.protocol.Request
-                 * @instance
-                 */
-                Request.prototype.gameStarting = null;
-
-                /**
                  * Request gameReady.
                  * @member {miti99.caro.protocol.IGameReadyRequest|null|undefined} gameReady
                  * @memberof miti99.caro.protocol.Request
@@ -150,14 +131,6 @@ export const miti99 = $root.miti99 = (() => {
                  * @instance
                  */
                 Request.prototype.gameMove = null;
-
-                /**
-                 * Request gameReset.
-                 * @member {miti99.caro.protocol.IGameResetRequest|null|undefined} gameReset
-                 * @memberof miti99.caro.protocol.Request
-                 * @instance
-                 */
-                Request.prototype.gameReset = null;
 
                 /**
                  * Request watchGame.
@@ -188,12 +161,12 @@ export const miti99 = $root.miti99 = (() => {
 
                 /**
                  * Request payload.
-                 * @member {"heartbeat"|"setNickname"|"setClientInfo"|"createRoom"|"createPveRoom"|"getRooms"|"joinRoom"|"gameStarting"|"gameReady"|"gameMove"|"gameReset"|"watchGame"|"watchGameExit"|"clientExit"|undefined} payload
+                 * @member {"heartbeat"|"setNickname"|"createRoom"|"createPveRoom"|"getRooms"|"joinRoom"|"gameReady"|"gameMove"|"watchGame"|"watchGameExit"|"clientExit"|undefined} payload
                  * @memberof miti99.caro.protocol.Request
                  * @instance
                  */
                 Object.defineProperty(Request.prototype, "payload", {
-                    get: $util.oneOfGetter($oneOfFields = ["heartbeat", "setNickname", "setClientInfo", "createRoom", "createPveRoom", "getRooms", "joinRoom", "gameStarting", "gameReady", "gameMove", "gameReset", "watchGame", "watchGameExit", "clientExit"]),
+                    get: $util.oneOfGetter($oneOfFields = ["heartbeat", "setNickname", "createRoom", "createPveRoom", "getRooms", "joinRoom", "gameReady", "gameMove", "watchGame", "watchGameExit", "clientExit"]),
                     set: $util.oneOfSetter($oneOfFields)
                 });
 
@@ -218,37 +191,35 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                Request.encode = function encode(message, writer) {
+                Request.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.heartbeat != null && Object.hasOwnProperty.call(message, "heartbeat"))
-                        $root.miti99.caro.protocol.HeartbeatRequest.encode(message.heartbeat, writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                        $root.miti99.caro.protocol.HeartbeatRequest.encode(message.heartbeat, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
                     if (message.setNickname != null && Object.hasOwnProperty.call(message, "setNickname"))
-                        $root.miti99.caro.protocol.SetNicknameRequest.encode(message.setNickname, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
-                    if (message.setClientInfo != null && Object.hasOwnProperty.call(message, "setClientInfo"))
-                        $root.miti99.caro.protocol.SetClientInfoRequest.encode(message.setClientInfo, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+                        $root.miti99.caro.protocol.SetNicknameRequest.encode(message.setNickname, writer.uint32(/* id 2, wireType 2 =*/18).fork(), q + 1).ldelim();
                     if (message.createRoom != null && Object.hasOwnProperty.call(message, "createRoom"))
-                        $root.miti99.caro.protocol.CreateRoomRequest.encode(message.createRoom, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+                        $root.miti99.caro.protocol.CreateRoomRequest.encode(message.createRoom, writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
                     if (message.createPveRoom != null && Object.hasOwnProperty.call(message, "createPveRoom"))
-                        $root.miti99.caro.protocol.CreatePveRoomRequest.encode(message.createPveRoom, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+                        $root.miti99.caro.protocol.CreatePveRoomRequest.encode(message.createPveRoom, writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
                     if (message.getRooms != null && Object.hasOwnProperty.call(message, "getRooms"))
-                        $root.miti99.caro.protocol.GetRoomsRequest.encode(message.getRooms, writer.uint32(/* id 6, wireType 2 =*/50).fork()).ldelim();
+                        $root.miti99.caro.protocol.GetRoomsRequest.encode(message.getRooms, writer.uint32(/* id 6, wireType 2 =*/50).fork(), q + 1).ldelim();
                     if (message.joinRoom != null && Object.hasOwnProperty.call(message, "joinRoom"))
-                        $root.miti99.caro.protocol.JoinRoomRequest.encode(message.joinRoom, writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
-                    if (message.gameStarting != null && Object.hasOwnProperty.call(message, "gameStarting"))
-                        $root.miti99.caro.protocol.GameStartingRequest.encode(message.gameStarting, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+                        $root.miti99.caro.protocol.JoinRoomRequest.encode(message.joinRoom, writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
                     if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady"))
-                        $root.miti99.caro.protocol.GameReadyRequest.encode(message.gameReady, writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameReadyRequest.encode(message.gameReady, writer.uint32(/* id 9, wireType 2 =*/74).fork(), q + 1).ldelim();
                     if (message.gameMove != null && Object.hasOwnProperty.call(message, "gameMove"))
-                        $root.miti99.caro.protocol.GameMoveRequest.encode(message.gameMove, writer.uint32(/* id 10, wireType 2 =*/82).fork()).ldelim();
-                    if (message.gameReset != null && Object.hasOwnProperty.call(message, "gameReset"))
-                        $root.miti99.caro.protocol.GameResetRequest.encode(message.gameReset, writer.uint32(/* id 11, wireType 2 =*/90).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveRequest.encode(message.gameMove, writer.uint32(/* id 10, wireType 2 =*/82).fork(), q + 1).ldelim();
                     if (message.watchGame != null && Object.hasOwnProperty.call(message, "watchGame"))
-                        $root.miti99.caro.protocol.WatchGameRequest.encode(message.watchGame, writer.uint32(/* id 12, wireType 2 =*/98).fork()).ldelim();
+                        $root.miti99.caro.protocol.WatchGameRequest.encode(message.watchGame, writer.uint32(/* id 12, wireType 2 =*/98).fork(), q + 1).ldelim();
                     if (message.watchGameExit != null && Object.hasOwnProperty.call(message, "watchGameExit"))
-                        $root.miti99.caro.protocol.WatchGameExitRequest.encode(message.watchGameExit, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
+                        $root.miti99.caro.protocol.WatchGameExitRequest.encode(message.watchGameExit, writer.uint32(/* id 13, wireType 2 =*/106).fork(), q + 1).ldelim();
                     if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit"))
-                        $root.miti99.caro.protocol.ClientExitRequest.encode(message.clientExit, writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
+                        $root.miti99.caro.protocol.ClientExitRequest.encode(message.clientExit, writer.uint32(/* id 14, wireType 2 =*/114).fork(), q + 1).ldelim();
                     return writer;
                 };
 
@@ -262,7 +233,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 Request.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -276,75 +247,82 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                Request.decode = function decode(reader, length, error) {
+                Request.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.Request();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.Request();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         case 1: {
-                                message.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.decode(reader, reader.uint32());
+                                message.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 2: {
-                                message.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.decode(reader, reader.uint32());
-                                break;
-                            }
-                        case 3: {
-                                message.setClientInfo = $root.miti99.caro.protocol.SetClientInfoRequest.decode(reader, reader.uint32());
+                                message.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 4: {
-                                message.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.decode(reader, reader.uint32());
+                                message.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 5: {
-                                message.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.decode(reader, reader.uint32());
+                                message.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 6: {
-                                message.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.decode(reader, reader.uint32());
+                                message.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 7: {
-                                message.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.decode(reader, reader.uint32());
-                                break;
-                            }
-                        case 8: {
-                                message.gameStarting = $root.miti99.caro.protocol.GameStartingRequest.decode(reader, reader.uint32());
+                                message.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 9: {
-                                message.gameReady = $root.miti99.caro.protocol.GameReadyRequest.decode(reader, reader.uint32());
+                                message.gameReady = $root.miti99.caro.protocol.GameReadyRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 10: {
-                                message.gameMove = $root.miti99.caro.protocol.GameMoveRequest.decode(reader, reader.uint32());
-                                break;
-                            }
-                        case 11: {
-                                message.gameReset = $root.miti99.caro.protocol.GameResetRequest.decode(reader, reader.uint32());
+                                message.gameMove = $root.miti99.caro.protocol.GameMoveRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 12: {
-                                message.watchGame = $root.miti99.caro.protocol.WatchGameRequest.decode(reader, reader.uint32());
+                                message.watchGame = $root.miti99.caro.protocol.WatchGameRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 13: {
-                                message.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.decode(reader, reader.uint32());
+                                message.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 14: {
-                                message.clientExit = $root.miti99.caro.protocol.ClientExitRequest.decode(reader, reader.uint32());
+                                message.clientExit = $root.miti99.caro.protocol.ClientExitRequest.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -373,144 +351,118 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                Request.verify = function verify(message) {
+                Request.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     let properties = {};
-                    if (message.heartbeat != null && message.hasOwnProperty("heartbeat")) {
+                    if (message.heartbeat != null && Object.hasOwnProperty.call(message, "heartbeat")) {
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.HeartbeatRequest.verify(message.heartbeat);
+                            let error = $root.miti99.caro.protocol.HeartbeatRequest.verify(message.heartbeat, long + 1);
                             if (error)
                                 return "heartbeat." + error;
                         }
                     }
-                    if (message.setNickname != null && message.hasOwnProperty("setNickname")) {
+                    if (message.setNickname != null && Object.hasOwnProperty.call(message, "setNickname")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.SetNicknameRequest.verify(message.setNickname);
+                            let error = $root.miti99.caro.protocol.SetNicknameRequest.verify(message.setNickname, long + 1);
                             if (error)
                                 return "setNickname." + error;
                         }
                     }
-                    if (message.setClientInfo != null && message.hasOwnProperty("setClientInfo")) {
+                    if (message.createRoom != null && Object.hasOwnProperty.call(message, "createRoom")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.SetClientInfoRequest.verify(message.setClientInfo);
-                            if (error)
-                                return "setClientInfo." + error;
-                        }
-                    }
-                    if (message.createRoom != null && message.hasOwnProperty("createRoom")) {
-                        if (properties.payload === 1)
-                            return "payload: multiple values";
-                        properties.payload = 1;
-                        {
-                            let error = $root.miti99.caro.protocol.CreateRoomRequest.verify(message.createRoom);
+                            let error = $root.miti99.caro.protocol.CreateRoomRequest.verify(message.createRoom, long + 1);
                             if (error)
                                 return "createRoom." + error;
                         }
                     }
-                    if (message.createPveRoom != null && message.hasOwnProperty("createPveRoom")) {
+                    if (message.createPveRoom != null && Object.hasOwnProperty.call(message, "createPveRoom")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.CreatePveRoomRequest.verify(message.createPveRoom);
+                            let error = $root.miti99.caro.protocol.CreatePveRoomRequest.verify(message.createPveRoom, long + 1);
                             if (error)
                                 return "createPveRoom." + error;
                         }
                     }
-                    if (message.getRooms != null && message.hasOwnProperty("getRooms")) {
+                    if (message.getRooms != null && Object.hasOwnProperty.call(message, "getRooms")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GetRoomsRequest.verify(message.getRooms);
+                            let error = $root.miti99.caro.protocol.GetRoomsRequest.verify(message.getRooms, long + 1);
                             if (error)
                                 return "getRooms." + error;
                         }
                     }
-                    if (message.joinRoom != null && message.hasOwnProperty("joinRoom")) {
+                    if (message.joinRoom != null && Object.hasOwnProperty.call(message, "joinRoom")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.JoinRoomRequest.verify(message.joinRoom);
+                            let error = $root.miti99.caro.protocol.JoinRoomRequest.verify(message.joinRoom, long + 1);
                             if (error)
                                 return "joinRoom." + error;
                         }
                     }
-                    if (message.gameStarting != null && message.hasOwnProperty("gameStarting")) {
+                    if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameStartingRequest.verify(message.gameStarting);
-                            if (error)
-                                return "gameStarting." + error;
-                        }
-                    }
-                    if (message.gameReady != null && message.hasOwnProperty("gameReady")) {
-                        if (properties.payload === 1)
-                            return "payload: multiple values";
-                        properties.payload = 1;
-                        {
-                            let error = $root.miti99.caro.protocol.GameReadyRequest.verify(message.gameReady);
+                            let error = $root.miti99.caro.protocol.GameReadyRequest.verify(message.gameReady, long + 1);
                             if (error)
                                 return "gameReady." + error;
                         }
                     }
-                    if (message.gameMove != null && message.hasOwnProperty("gameMove")) {
+                    if (message.gameMove != null && Object.hasOwnProperty.call(message, "gameMove")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveRequest.verify(message.gameMove);
+                            let error = $root.miti99.caro.protocol.GameMoveRequest.verify(message.gameMove, long + 1);
                             if (error)
                                 return "gameMove." + error;
                         }
                     }
-                    if (message.gameReset != null && message.hasOwnProperty("gameReset")) {
+                    if (message.watchGame != null && Object.hasOwnProperty.call(message, "watchGame")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameResetRequest.verify(message.gameReset);
-                            if (error)
-                                return "gameReset." + error;
-                        }
-                    }
-                    if (message.watchGame != null && message.hasOwnProperty("watchGame")) {
-                        if (properties.payload === 1)
-                            return "payload: multiple values";
-                        properties.payload = 1;
-                        {
-                            let error = $root.miti99.caro.protocol.WatchGameRequest.verify(message.watchGame);
+                            let error = $root.miti99.caro.protocol.WatchGameRequest.verify(message.watchGame, long + 1);
                             if (error)
                                 return "watchGame." + error;
                         }
                     }
-                    if (message.watchGameExit != null && message.hasOwnProperty("watchGameExit")) {
+                    if (message.watchGameExit != null && Object.hasOwnProperty.call(message, "watchGameExit")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.WatchGameExitRequest.verify(message.watchGameExit);
+                            let error = $root.miti99.caro.protocol.WatchGameExitRequest.verify(message.watchGameExit, long + 1);
                             if (error)
                                 return "watchGameExit." + error;
                         }
                     }
-                    if (message.clientExit != null && message.hasOwnProperty("clientExit")) {
+                    if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.ClientExitRequest.verify(message.clientExit);
+                            let error = $root.miti99.caro.protocol.ClientExitRequest.verify(message.clientExit, long + 1);
                             if (error)
                                 return "clientExit." + error;
                         }
@@ -526,79 +478,70 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.Request} Request
                  */
-                Request.fromObject = function fromObject(object) {
+                Request.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.Request)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.Request: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.Request();
                     if (object.heartbeat != null) {
-                        if (typeof object.heartbeat !== "object")
+                        if (!$util.isObject(object.heartbeat))
                             throw TypeError(".miti99.caro.protocol.Request.heartbeat: object expected");
-                        message.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.fromObject(object.heartbeat);
+                        message.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.fromObject(object.heartbeat, long + 1);
                     }
                     if (object.setNickname != null) {
-                        if (typeof object.setNickname !== "object")
+                        if (!$util.isObject(object.setNickname))
                             throw TypeError(".miti99.caro.protocol.Request.setNickname: object expected");
-                        message.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.fromObject(object.setNickname);
-                    }
-                    if (object.setClientInfo != null) {
-                        if (typeof object.setClientInfo !== "object")
-                            throw TypeError(".miti99.caro.protocol.Request.setClientInfo: object expected");
-                        message.setClientInfo = $root.miti99.caro.protocol.SetClientInfoRequest.fromObject(object.setClientInfo);
+                        message.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.fromObject(object.setNickname, long + 1);
                     }
                     if (object.createRoom != null) {
-                        if (typeof object.createRoom !== "object")
+                        if (!$util.isObject(object.createRoom))
                             throw TypeError(".miti99.caro.protocol.Request.createRoom: object expected");
-                        message.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.fromObject(object.createRoom);
+                        message.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.fromObject(object.createRoom, long + 1);
                     }
                     if (object.createPveRoom != null) {
-                        if (typeof object.createPveRoom !== "object")
+                        if (!$util.isObject(object.createPveRoom))
                             throw TypeError(".miti99.caro.protocol.Request.createPveRoom: object expected");
-                        message.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.fromObject(object.createPveRoom);
+                        message.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.fromObject(object.createPveRoom, long + 1);
                     }
                     if (object.getRooms != null) {
-                        if (typeof object.getRooms !== "object")
+                        if (!$util.isObject(object.getRooms))
                             throw TypeError(".miti99.caro.protocol.Request.getRooms: object expected");
-                        message.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.fromObject(object.getRooms);
+                        message.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.fromObject(object.getRooms, long + 1);
                     }
                     if (object.joinRoom != null) {
-                        if (typeof object.joinRoom !== "object")
+                        if (!$util.isObject(object.joinRoom))
                             throw TypeError(".miti99.caro.protocol.Request.joinRoom: object expected");
-                        message.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.fromObject(object.joinRoom);
-                    }
-                    if (object.gameStarting != null) {
-                        if (typeof object.gameStarting !== "object")
-                            throw TypeError(".miti99.caro.protocol.Request.gameStarting: object expected");
-                        message.gameStarting = $root.miti99.caro.protocol.GameStartingRequest.fromObject(object.gameStarting);
+                        message.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.fromObject(object.joinRoom, long + 1);
                     }
                     if (object.gameReady != null) {
-                        if (typeof object.gameReady !== "object")
+                        if (!$util.isObject(object.gameReady))
                             throw TypeError(".miti99.caro.protocol.Request.gameReady: object expected");
-                        message.gameReady = $root.miti99.caro.protocol.GameReadyRequest.fromObject(object.gameReady);
+                        message.gameReady = $root.miti99.caro.protocol.GameReadyRequest.fromObject(object.gameReady, long + 1);
                     }
                     if (object.gameMove != null) {
-                        if (typeof object.gameMove !== "object")
+                        if (!$util.isObject(object.gameMove))
                             throw TypeError(".miti99.caro.protocol.Request.gameMove: object expected");
-                        message.gameMove = $root.miti99.caro.protocol.GameMoveRequest.fromObject(object.gameMove);
-                    }
-                    if (object.gameReset != null) {
-                        if (typeof object.gameReset !== "object")
-                            throw TypeError(".miti99.caro.protocol.Request.gameReset: object expected");
-                        message.gameReset = $root.miti99.caro.protocol.GameResetRequest.fromObject(object.gameReset);
+                        message.gameMove = $root.miti99.caro.protocol.GameMoveRequest.fromObject(object.gameMove, long + 1);
                     }
                     if (object.watchGame != null) {
-                        if (typeof object.watchGame !== "object")
+                        if (!$util.isObject(object.watchGame))
                             throw TypeError(".miti99.caro.protocol.Request.watchGame: object expected");
-                        message.watchGame = $root.miti99.caro.protocol.WatchGameRequest.fromObject(object.watchGame);
+                        message.watchGame = $root.miti99.caro.protocol.WatchGameRequest.fromObject(object.watchGame, long + 1);
                     }
                     if (object.watchGameExit != null) {
-                        if (typeof object.watchGameExit !== "object")
+                        if (!$util.isObject(object.watchGameExit))
                             throw TypeError(".miti99.caro.protocol.Request.watchGameExit: object expected");
-                        message.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.fromObject(object.watchGameExit);
+                        message.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.fromObject(object.watchGameExit, long + 1);
                     }
                     if (object.clientExit != null) {
-                        if (typeof object.clientExit !== "object")
+                        if (!$util.isObject(object.clientExit))
                             throw TypeError(".miti99.caro.protocol.Request.clientExit: object expected");
-                        message.clientExit = $root.miti99.caro.protocol.ClientExitRequest.fromObject(object.clientExit);
+                        message.clientExit = $root.miti99.caro.protocol.ClientExitRequest.fromObject(object.clientExit, long + 1);
                     }
                     return message;
                 };
@@ -612,77 +555,66 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                Request.toObject = function toObject(message, options) {
+                Request.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
-                    if (message.heartbeat != null && message.hasOwnProperty("heartbeat")) {
-                        object.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.toObject(message.heartbeat, options);
+                    if (message.heartbeat != null && Object.hasOwnProperty.call(message, "heartbeat")) {
+                        object.heartbeat = $root.miti99.caro.protocol.HeartbeatRequest.toObject(message.heartbeat, options, q + 1);
                         if (options.oneofs)
                             object.payload = "heartbeat";
                     }
-                    if (message.setNickname != null && message.hasOwnProperty("setNickname")) {
-                        object.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.toObject(message.setNickname, options);
+                    if (message.setNickname != null && Object.hasOwnProperty.call(message, "setNickname")) {
+                        object.setNickname = $root.miti99.caro.protocol.SetNicknameRequest.toObject(message.setNickname, options, q + 1);
                         if (options.oneofs)
                             object.payload = "setNickname";
                     }
-                    if (message.setClientInfo != null && message.hasOwnProperty("setClientInfo")) {
-                        object.setClientInfo = $root.miti99.caro.protocol.SetClientInfoRequest.toObject(message.setClientInfo, options);
-                        if (options.oneofs)
-                            object.payload = "setClientInfo";
-                    }
-                    if (message.createRoom != null && message.hasOwnProperty("createRoom")) {
-                        object.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.toObject(message.createRoom, options);
+                    if (message.createRoom != null && Object.hasOwnProperty.call(message, "createRoom")) {
+                        object.createRoom = $root.miti99.caro.protocol.CreateRoomRequest.toObject(message.createRoom, options, q + 1);
                         if (options.oneofs)
                             object.payload = "createRoom";
                     }
-                    if (message.createPveRoom != null && message.hasOwnProperty("createPveRoom")) {
-                        object.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.toObject(message.createPveRoom, options);
+                    if (message.createPveRoom != null && Object.hasOwnProperty.call(message, "createPveRoom")) {
+                        object.createPveRoom = $root.miti99.caro.protocol.CreatePveRoomRequest.toObject(message.createPveRoom, options, q + 1);
                         if (options.oneofs)
                             object.payload = "createPveRoom";
                     }
-                    if (message.getRooms != null && message.hasOwnProperty("getRooms")) {
-                        object.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.toObject(message.getRooms, options);
+                    if (message.getRooms != null && Object.hasOwnProperty.call(message, "getRooms")) {
+                        object.getRooms = $root.miti99.caro.protocol.GetRoomsRequest.toObject(message.getRooms, options, q + 1);
                         if (options.oneofs)
                             object.payload = "getRooms";
                     }
-                    if (message.joinRoom != null && message.hasOwnProperty("joinRoom")) {
-                        object.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.toObject(message.joinRoom, options);
+                    if (message.joinRoom != null && Object.hasOwnProperty.call(message, "joinRoom")) {
+                        object.joinRoom = $root.miti99.caro.protocol.JoinRoomRequest.toObject(message.joinRoom, options, q + 1);
                         if (options.oneofs)
                             object.payload = "joinRoom";
                     }
-                    if (message.gameStarting != null && message.hasOwnProperty("gameStarting")) {
-                        object.gameStarting = $root.miti99.caro.protocol.GameStartingRequest.toObject(message.gameStarting, options);
-                        if (options.oneofs)
-                            object.payload = "gameStarting";
-                    }
-                    if (message.gameReady != null && message.hasOwnProperty("gameReady")) {
-                        object.gameReady = $root.miti99.caro.protocol.GameReadyRequest.toObject(message.gameReady, options);
+                    if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady")) {
+                        object.gameReady = $root.miti99.caro.protocol.GameReadyRequest.toObject(message.gameReady, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameReady";
                     }
-                    if (message.gameMove != null && message.hasOwnProperty("gameMove")) {
-                        object.gameMove = $root.miti99.caro.protocol.GameMoveRequest.toObject(message.gameMove, options);
+                    if (message.gameMove != null && Object.hasOwnProperty.call(message, "gameMove")) {
+                        object.gameMove = $root.miti99.caro.protocol.GameMoveRequest.toObject(message.gameMove, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMove";
                     }
-                    if (message.gameReset != null && message.hasOwnProperty("gameReset")) {
-                        object.gameReset = $root.miti99.caro.protocol.GameResetRequest.toObject(message.gameReset, options);
-                        if (options.oneofs)
-                            object.payload = "gameReset";
-                    }
-                    if (message.watchGame != null && message.hasOwnProperty("watchGame")) {
-                        object.watchGame = $root.miti99.caro.protocol.WatchGameRequest.toObject(message.watchGame, options);
+                    if (message.watchGame != null && Object.hasOwnProperty.call(message, "watchGame")) {
+                        object.watchGame = $root.miti99.caro.protocol.WatchGameRequest.toObject(message.watchGame, options, q + 1);
                         if (options.oneofs)
                             object.payload = "watchGame";
                     }
-                    if (message.watchGameExit != null && message.hasOwnProperty("watchGameExit")) {
-                        object.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.toObject(message.watchGameExit, options);
+                    if (message.watchGameExit != null && Object.hasOwnProperty.call(message, "watchGameExit")) {
+                        object.watchGameExit = $root.miti99.caro.protocol.WatchGameExitRequest.toObject(message.watchGameExit, options, q + 1);
                         if (options.oneofs)
                             object.payload = "watchGameExit";
                     }
-                    if (message.clientExit != null && message.hasOwnProperty("clientExit")) {
-                        object.clientExit = $root.miti99.caro.protocol.ClientExitRequest.toObject(message.clientExit, options);
+                    if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit")) {
+                        object.clientExit = $root.miti99.caro.protocol.ClientExitRequest.toObject(message.clientExit, options, q + 1);
                         if (options.oneofs)
                             object.payload = "clientExit";
                     }
@@ -737,7 +669,7 @@ export const miti99 = $root.miti99 = (() => {
                 function HeartbeatRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -762,9 +694,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                HeartbeatRequest.encode = function encode(message, writer) {
+                HeartbeatRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -778,7 +714,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 HeartbeatRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -792,19 +728,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                HeartbeatRequest.decode = function decode(reader, length, error) {
+                HeartbeatRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.HeartbeatRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.HeartbeatRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -833,9 +788,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                HeartbeatRequest.verify = function verify(message) {
+                HeartbeatRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -847,7 +806,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.HeartbeatRequest} HeartbeatRequest
                  */
-                HeartbeatRequest.fromObject = function fromObject(object) {
+                HeartbeatRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.HeartbeatRequest)
                         return object;
                     return new $root.miti99.caro.protocol.HeartbeatRequest();
@@ -915,7 +874,7 @@ export const miti99 = $root.miti99 = (() => {
                 function SetNicknameRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -948,9 +907,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                SetNicknameRequest.encode = function encode(message, writer) {
+                SetNicknameRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
                         writer.uint32(/* id 1, wireType 2 =*/10).string(message.nickname);
                     return writer;
@@ -966,7 +929,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 SetNicknameRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -980,10 +943,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                SetNicknameRequest.decode = function decode(reader, length, error) {
+                SetNicknameRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.SetNicknameRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.SetNicknameRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -994,9 +971,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -1025,10 +1007,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                SetNicknameRequest.verify = function verify(message) {
+                SetNicknameRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.nickname != null && message.hasOwnProperty("nickname"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
                         if (!$util.isString(message.nickname))
                             return "nickname: string expected";
                     return null;
@@ -1042,9 +1028,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.SetNicknameRequest} SetNicknameRequest
                  */
-                SetNicknameRequest.fromObject = function fromObject(object) {
+                SetNicknameRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.SetNicknameRequest)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.SetNicknameRequest: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.SetNicknameRequest();
                     if (object.nickname != null)
                         message.nickname = String(object.nickname);
@@ -1060,13 +1052,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                SetNicknameRequest.toObject = function toObject(message, options) {
+                SetNicknameRequest.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.nickname = "";
-                    if (message.nickname != null && message.hasOwnProperty("nickname"))
+                    if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
                         object.nickname = message.nickname;
                     return object;
                 };
@@ -1100,211 +1096,6 @@ export const miti99 = $root.miti99 = (() => {
                 return SetNicknameRequest;
             })();
 
-            protocol.SetClientInfoRequest = (function() {
-
-                /**
-                 * Properties of a SetClientInfoRequest.
-                 * @memberof miti99.caro.protocol
-                 * @interface ISetClientInfoRequest
-                 * @property {string|null} [version] SetClientInfoRequest version
-                 */
-
-                /**
-                 * Constructs a new SetClientInfoRequest.
-                 * @memberof miti99.caro.protocol
-                 * @classdesc Represents a SetClientInfoRequest.
-                 * @implements ISetClientInfoRequest
-                 * @constructor
-                 * @param {miti99.caro.protocol.ISetClientInfoRequest=} [properties] Properties to set
-                 */
-                function SetClientInfoRequest(properties) {
-                    if (properties)
-                        for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
-                                this[keys[i]] = properties[keys[i]];
-                }
-
-                /**
-                 * SetClientInfoRequest version.
-                 * @member {string} version
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @instance
-                 */
-                SetClientInfoRequest.prototype.version = "";
-
-                /**
-                 * Creates a new SetClientInfoRequest instance using the specified properties.
-                 * @function create
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {miti99.caro.protocol.ISetClientInfoRequest=} [properties] Properties to set
-                 * @returns {miti99.caro.protocol.SetClientInfoRequest} SetClientInfoRequest instance
-                 */
-                SetClientInfoRequest.create = function create(properties) {
-                    return new SetClientInfoRequest(properties);
-                };
-
-                /**
-                 * Encodes the specified SetClientInfoRequest message. Does not implicitly {@link miti99.caro.protocol.SetClientInfoRequest.verify|verify} messages.
-                 * @function encode
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {miti99.caro.protocol.ISetClientInfoRequest} message SetClientInfoRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                SetClientInfoRequest.encode = function encode(message, writer) {
-                    if (!writer)
-                        writer = $Writer.create();
-                    if (message.version != null && Object.hasOwnProperty.call(message, "version"))
-                        writer.uint32(/* id 1, wireType 2 =*/10).string(message.version);
-                    return writer;
-                };
-
-                /**
-                 * Encodes the specified SetClientInfoRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.SetClientInfoRequest.verify|verify} messages.
-                 * @function encodeDelimited
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {miti99.caro.protocol.ISetClientInfoRequest} message SetClientInfoRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                SetClientInfoRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
-                };
-
-                /**
-                 * Decodes a SetClientInfoRequest message from the specified reader or buffer.
-                 * @function decode
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @param {number} [length] Message length if known beforehand
-                 * @returns {miti99.caro.protocol.SetClientInfoRequest} SetClientInfoRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                SetClientInfoRequest.decode = function decode(reader, length, error) {
-                    if (!(reader instanceof $Reader))
-                        reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.SetClientInfoRequest();
-                    while (reader.pos < end) {
-                        let tag = reader.uint32();
-                        if (tag === error)
-                            break;
-                        switch (tag >>> 3) {
-                        case 1: {
-                                message.version = reader.string();
-                                break;
-                            }
-                        default:
-                            reader.skipType(tag & 7);
-                            break;
-                        }
-                    }
-                    return message;
-                };
-
-                /**
-                 * Decodes a SetClientInfoRequest message from the specified reader or buffer, length delimited.
-                 * @function decodeDelimited
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @returns {miti99.caro.protocol.SetClientInfoRequest} SetClientInfoRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                SetClientInfoRequest.decodeDelimited = function decodeDelimited(reader) {
-                    if (!(reader instanceof $Reader))
-                        reader = new $Reader(reader);
-                    return this.decode(reader, reader.uint32());
-                };
-
-                /**
-                 * Verifies a SetClientInfoRequest message.
-                 * @function verify
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {Object.<string,*>} message Plain object to verify
-                 * @returns {string|null} `null` if valid, otherwise the reason why it is not
-                 */
-                SetClientInfoRequest.verify = function verify(message) {
-                    if (typeof message !== "object" || message === null)
-                        return "object expected";
-                    if (message.version != null && message.hasOwnProperty("version"))
-                        if (!$util.isString(message.version))
-                            return "version: string expected";
-                    return null;
-                };
-
-                /**
-                 * Creates a SetClientInfoRequest message from a plain object. Also converts values to their respective internal types.
-                 * @function fromObject
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {Object.<string,*>} object Plain object
-                 * @returns {miti99.caro.protocol.SetClientInfoRequest} SetClientInfoRequest
-                 */
-                SetClientInfoRequest.fromObject = function fromObject(object) {
-                    if (object instanceof $root.miti99.caro.protocol.SetClientInfoRequest)
-                        return object;
-                    let message = new $root.miti99.caro.protocol.SetClientInfoRequest();
-                    if (object.version != null)
-                        message.version = String(object.version);
-                    return message;
-                };
-
-                /**
-                 * Creates a plain object from a SetClientInfoRequest message. Also converts values to other types if specified.
-                 * @function toObject
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {miti99.caro.protocol.SetClientInfoRequest} message SetClientInfoRequest
-                 * @param {$protobuf.IConversionOptions} [options] Conversion options
-                 * @returns {Object.<string,*>} Plain object
-                 */
-                SetClientInfoRequest.toObject = function toObject(message, options) {
-                    if (!options)
-                        options = {};
-                    let object = {};
-                    if (options.defaults)
-                        object.version = "";
-                    if (message.version != null && message.hasOwnProperty("version"))
-                        object.version = message.version;
-                    return object;
-                };
-
-                /**
-                 * Converts this SetClientInfoRequest to JSON.
-                 * @function toJSON
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @instance
-                 * @returns {Object.<string,*>} JSON object
-                 */
-                SetClientInfoRequest.prototype.toJSON = function toJSON() {
-                    return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-                };
-
-                /**
-                 * Gets the default type url for SetClientInfoRequest
-                 * @function getTypeUrl
-                 * @memberof miti99.caro.protocol.SetClientInfoRequest
-                 * @static
-                 * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns {string} The default type url
-                 */
-                SetClientInfoRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-                    if (typeUrlPrefix === undefined) {
-                        typeUrlPrefix = "type.googleapis.com";
-                    }
-                    return typeUrlPrefix + "/miti99.caro.protocol.SetClientInfoRequest";
-                };
-
-                return SetClientInfoRequest;
-            })();
-
             protocol.CreateRoomRequest = (function() {
 
                 /**
@@ -1324,7 +1115,7 @@ export const miti99 = $root.miti99 = (() => {
                 function CreateRoomRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -1349,9 +1140,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                CreateRoomRequest.encode = function encode(message, writer) {
+                CreateRoomRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -1365,7 +1160,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 CreateRoomRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -1379,19 +1174,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                CreateRoomRequest.decode = function decode(reader, length, error) {
+                CreateRoomRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.CreateRoomRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.CreateRoomRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -1420,9 +1234,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                CreateRoomRequest.verify = function verify(message) {
+                CreateRoomRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -1434,7 +1252,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.CreateRoomRequest} CreateRoomRequest
                  */
-                CreateRoomRequest.fromObject = function fromObject(object) {
+                CreateRoomRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.CreateRoomRequest)
                         return object;
                     return new $root.miti99.caro.protocol.CreateRoomRequest();
@@ -1502,7 +1320,7 @@ export const miti99 = $root.miti99 = (() => {
                 function CreatePveRoomRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -1535,9 +1353,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                CreatePveRoomRequest.encode = function encode(message, writer) {
+                CreatePveRoomRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.difficulty != null && Object.hasOwnProperty.call(message, "difficulty"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.difficulty);
                     return writer;
@@ -1553,7 +1375,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 CreatePveRoomRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -1567,10 +1389,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                CreatePveRoomRequest.decode = function decode(reader, length, error) {
+                CreatePveRoomRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.CreatePveRoomRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.CreatePveRoomRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -1581,9 +1417,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -1612,10 +1453,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                CreatePveRoomRequest.verify = function verify(message) {
+                CreatePveRoomRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.difficulty != null && message.hasOwnProperty("difficulty"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.difficulty != null && Object.hasOwnProperty.call(message, "difficulty"))
                         if (!$util.isInteger(message.difficulty))
                             return "difficulty: integer expected";
                     return null;
@@ -1629,9 +1474,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.CreatePveRoomRequest} CreatePveRoomRequest
                  */
-                CreatePveRoomRequest.fromObject = function fromObject(object) {
+                CreatePveRoomRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.CreatePveRoomRequest)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.CreatePveRoomRequest: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.CreatePveRoomRequest();
                     if (object.difficulty != null)
                         message.difficulty = object.difficulty | 0;
@@ -1647,13 +1498,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                CreatePveRoomRequest.toObject = function toObject(message, options) {
+                CreatePveRoomRequest.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.difficulty = 0;
-                    if (message.difficulty != null && message.hasOwnProperty("difficulty"))
+                    if (message.difficulty != null && Object.hasOwnProperty.call(message, "difficulty"))
                         object.difficulty = message.difficulty;
                     return object;
                 };
@@ -1706,7 +1561,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GetRoomsRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -1731,9 +1586,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GetRoomsRequest.encode = function encode(message, writer) {
+                GetRoomsRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -1747,7 +1606,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GetRoomsRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -1761,19 +1620,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GetRoomsRequest.decode = function decode(reader, length, error) {
+                GetRoomsRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GetRoomsRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GetRoomsRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -1802,9 +1680,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GetRoomsRequest.verify = function verify(message) {
+                GetRoomsRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -1816,7 +1698,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GetRoomsRequest} GetRoomsRequest
                  */
-                GetRoomsRequest.fromObject = function fromObject(object) {
+                GetRoomsRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GetRoomsRequest)
                         return object;
                     return new $root.miti99.caro.protocol.GetRoomsRequest();
@@ -1884,7 +1766,7 @@ export const miti99 = $root.miti99 = (() => {
                 function JoinRoomRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -1917,9 +1799,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                JoinRoomRequest.encode = function encode(message, writer) {
+                JoinRoomRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     return writer;
@@ -1935,7 +1821,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 JoinRoomRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -1949,10 +1835,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                JoinRoomRequest.decode = function decode(reader, length, error) {
+                JoinRoomRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.JoinRoomRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.JoinRoomRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -1963,9 +1863,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -1994,10 +1899,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                JoinRoomRequest.verify = function verify(message) {
+                JoinRoomRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
                     return null;
@@ -2011,9 +1920,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.JoinRoomRequest} JoinRoomRequest
                  */
-                JoinRoomRequest.fromObject = function fromObject(object) {
+                JoinRoomRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.JoinRoomRequest)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.JoinRoomRequest: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.JoinRoomRequest();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -2029,13 +1944,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                JoinRoomRequest.toObject = function toObject(message, options) {
+                JoinRoomRequest.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.roomId = 0;
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
                     return object;
                 };
@@ -2069,183 +1988,6 @@ export const miti99 = $root.miti99 = (() => {
                 return JoinRoomRequest;
             })();
 
-            protocol.GameStartingRequest = (function() {
-
-                /**
-                 * Properties of a GameStartingRequest.
-                 * @memberof miti99.caro.protocol
-                 * @interface IGameStartingRequest
-                 */
-
-                /**
-                 * Constructs a new GameStartingRequest.
-                 * @memberof miti99.caro.protocol
-                 * @classdesc Represents a GameStartingRequest.
-                 * @implements IGameStartingRequest
-                 * @constructor
-                 * @param {miti99.caro.protocol.IGameStartingRequest=} [properties] Properties to set
-                 */
-                function GameStartingRequest(properties) {
-                    if (properties)
-                        for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
-                                this[keys[i]] = properties[keys[i]];
-                }
-
-                /**
-                 * Creates a new GameStartingRequest instance using the specified properties.
-                 * @function create
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameStartingRequest=} [properties] Properties to set
-                 * @returns {miti99.caro.protocol.GameStartingRequest} GameStartingRequest instance
-                 */
-                GameStartingRequest.create = function create(properties) {
-                    return new GameStartingRequest(properties);
-                };
-
-                /**
-                 * Encodes the specified GameStartingRequest message. Does not implicitly {@link miti99.caro.protocol.GameStartingRequest.verify|verify} messages.
-                 * @function encode
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameStartingRequest} message GameStartingRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                GameStartingRequest.encode = function encode(message, writer) {
-                    if (!writer)
-                        writer = $Writer.create();
-                    return writer;
-                };
-
-                /**
-                 * Encodes the specified GameStartingRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.GameStartingRequest.verify|verify} messages.
-                 * @function encodeDelimited
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameStartingRequest} message GameStartingRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                GameStartingRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
-                };
-
-                /**
-                 * Decodes a GameStartingRequest message from the specified reader or buffer.
-                 * @function decode
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @param {number} [length] Message length if known beforehand
-                 * @returns {miti99.caro.protocol.GameStartingRequest} GameStartingRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                GameStartingRequest.decode = function decode(reader, length, error) {
-                    if (!(reader instanceof $Reader))
-                        reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameStartingRequest();
-                    while (reader.pos < end) {
-                        let tag = reader.uint32();
-                        if (tag === error)
-                            break;
-                        switch (tag >>> 3) {
-                        default:
-                            reader.skipType(tag & 7);
-                            break;
-                        }
-                    }
-                    return message;
-                };
-
-                /**
-                 * Decodes a GameStartingRequest message from the specified reader or buffer, length delimited.
-                 * @function decodeDelimited
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @returns {miti99.caro.protocol.GameStartingRequest} GameStartingRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                GameStartingRequest.decodeDelimited = function decodeDelimited(reader) {
-                    if (!(reader instanceof $Reader))
-                        reader = new $Reader(reader);
-                    return this.decode(reader, reader.uint32());
-                };
-
-                /**
-                 * Verifies a GameStartingRequest message.
-                 * @function verify
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {Object.<string,*>} message Plain object to verify
-                 * @returns {string|null} `null` if valid, otherwise the reason why it is not
-                 */
-                GameStartingRequest.verify = function verify(message) {
-                    if (typeof message !== "object" || message === null)
-                        return "object expected";
-                    return null;
-                };
-
-                /**
-                 * Creates a GameStartingRequest message from a plain object. Also converts values to their respective internal types.
-                 * @function fromObject
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {Object.<string,*>} object Plain object
-                 * @returns {miti99.caro.protocol.GameStartingRequest} GameStartingRequest
-                 */
-                GameStartingRequest.fromObject = function fromObject(object) {
-                    if (object instanceof $root.miti99.caro.protocol.GameStartingRequest)
-                        return object;
-                    return new $root.miti99.caro.protocol.GameStartingRequest();
-                };
-
-                /**
-                 * Creates a plain object from a GameStartingRequest message. Also converts values to other types if specified.
-                 * @function toObject
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {miti99.caro.protocol.GameStartingRequest} message GameStartingRequest
-                 * @param {$protobuf.IConversionOptions} [options] Conversion options
-                 * @returns {Object.<string,*>} Plain object
-                 */
-                GameStartingRequest.toObject = function toObject() {
-                    return {};
-                };
-
-                /**
-                 * Converts this GameStartingRequest to JSON.
-                 * @function toJSON
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @instance
-                 * @returns {Object.<string,*>} JSON object
-                 */
-                GameStartingRequest.prototype.toJSON = function toJSON() {
-                    return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-                };
-
-                /**
-                 * Gets the default type url for GameStartingRequest
-                 * @function getTypeUrl
-                 * @memberof miti99.caro.protocol.GameStartingRequest
-                 * @static
-                 * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns {string} The default type url
-                 */
-                GameStartingRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-                    if (typeUrlPrefix === undefined) {
-                        typeUrlPrefix = "type.googleapis.com";
-                    }
-                    return typeUrlPrefix + "/miti99.caro.protocol.GameStartingRequest";
-                };
-
-                return GameStartingRequest;
-            })();
-
             protocol.GameReadyRequest = (function() {
 
                 /**
@@ -2265,7 +2007,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameReadyRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -2290,9 +2032,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameReadyRequest.encode = function encode(message, writer) {
+                GameReadyRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -2306,7 +2052,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameReadyRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -2320,19 +2066,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameReadyRequest.decode = function decode(reader, length, error) {
+                GameReadyRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameReadyRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameReadyRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -2361,9 +2126,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameReadyRequest.verify = function verify(message) {
+                GameReadyRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -2375,7 +2144,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameReadyRequest} GameReadyRequest
                  */
-                GameReadyRequest.fromObject = function fromObject(object) {
+                GameReadyRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameReadyRequest)
                         return object;
                     return new $root.miti99.caro.protocol.GameReadyRequest();
@@ -2444,7 +2213,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -2485,9 +2254,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveRequest.encode = function encode(message, writer) {
+                GameMoveRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.row);
                     if (message.col != null && Object.hasOwnProperty.call(message, "col"))
@@ -2505,7 +2278,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -2519,10 +2292,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveRequest.decode = function decode(reader, length, error) {
+                GameMoveRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -2537,9 +2324,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -2568,13 +2360,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveRequest.verify = function verify(message) {
+                GameMoveRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.row != null && message.hasOwnProperty("row"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         if (!$util.isInteger(message.row))
                             return "row: integer expected";
-                    if (message.col != null && message.hasOwnProperty("col"))
+                    if (message.col != null && Object.hasOwnProperty.call(message, "col"))
                         if (!$util.isInteger(message.col))
                             return "col: integer expected";
                     return null;
@@ -2588,9 +2384,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveRequest} GameMoveRequest
                  */
-                GameMoveRequest.fromObject = function fromObject(object) {
+                GameMoveRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveRequest)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.GameMoveRequest: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.GameMoveRequest();
                     if (object.row != null)
                         message.row = object.row | 0;
@@ -2608,17 +2410,21 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                GameMoveRequest.toObject = function toObject(message, options) {
+                GameMoveRequest.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.row = 0;
                         object.col = 0;
                     }
-                    if (message.row != null && message.hasOwnProperty("row"))
+                    if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         object.row = message.row;
-                    if (message.col != null && message.hasOwnProperty("col"))
+                    if (message.col != null && Object.hasOwnProperty.call(message, "col"))
                         object.col = message.col;
                     return object;
                 };
@@ -2652,183 +2458,6 @@ export const miti99 = $root.miti99 = (() => {
                 return GameMoveRequest;
             })();
 
-            protocol.GameResetRequest = (function() {
-
-                /**
-                 * Properties of a GameResetRequest.
-                 * @memberof miti99.caro.protocol
-                 * @interface IGameResetRequest
-                 */
-
-                /**
-                 * Constructs a new GameResetRequest.
-                 * @memberof miti99.caro.protocol
-                 * @classdesc Represents a GameResetRequest.
-                 * @implements IGameResetRequest
-                 * @constructor
-                 * @param {miti99.caro.protocol.IGameResetRequest=} [properties] Properties to set
-                 */
-                function GameResetRequest(properties) {
-                    if (properties)
-                        for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
-                                this[keys[i]] = properties[keys[i]];
-                }
-
-                /**
-                 * Creates a new GameResetRequest instance using the specified properties.
-                 * @function create
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameResetRequest=} [properties] Properties to set
-                 * @returns {miti99.caro.protocol.GameResetRequest} GameResetRequest instance
-                 */
-                GameResetRequest.create = function create(properties) {
-                    return new GameResetRequest(properties);
-                };
-
-                /**
-                 * Encodes the specified GameResetRequest message. Does not implicitly {@link miti99.caro.protocol.GameResetRequest.verify|verify} messages.
-                 * @function encode
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameResetRequest} message GameResetRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                GameResetRequest.encode = function encode(message, writer) {
-                    if (!writer)
-                        writer = $Writer.create();
-                    return writer;
-                };
-
-                /**
-                 * Encodes the specified GameResetRequest message, length delimited. Does not implicitly {@link miti99.caro.protocol.GameResetRequest.verify|verify} messages.
-                 * @function encodeDelimited
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {miti99.caro.protocol.IGameResetRequest} message GameResetRequest message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                GameResetRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
-                };
-
-                /**
-                 * Decodes a GameResetRequest message from the specified reader or buffer.
-                 * @function decode
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @param {number} [length] Message length if known beforehand
-                 * @returns {miti99.caro.protocol.GameResetRequest} GameResetRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                GameResetRequest.decode = function decode(reader, length, error) {
-                    if (!(reader instanceof $Reader))
-                        reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameResetRequest();
-                    while (reader.pos < end) {
-                        let tag = reader.uint32();
-                        if (tag === error)
-                            break;
-                        switch (tag >>> 3) {
-                        default:
-                            reader.skipType(tag & 7);
-                            break;
-                        }
-                    }
-                    return message;
-                };
-
-                /**
-                 * Decodes a GameResetRequest message from the specified reader or buffer, length delimited.
-                 * @function decodeDelimited
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @returns {miti99.caro.protocol.GameResetRequest} GameResetRequest
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                GameResetRequest.decodeDelimited = function decodeDelimited(reader) {
-                    if (!(reader instanceof $Reader))
-                        reader = new $Reader(reader);
-                    return this.decode(reader, reader.uint32());
-                };
-
-                /**
-                 * Verifies a GameResetRequest message.
-                 * @function verify
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {Object.<string,*>} message Plain object to verify
-                 * @returns {string|null} `null` if valid, otherwise the reason why it is not
-                 */
-                GameResetRequest.verify = function verify(message) {
-                    if (typeof message !== "object" || message === null)
-                        return "object expected";
-                    return null;
-                };
-
-                /**
-                 * Creates a GameResetRequest message from a plain object. Also converts values to their respective internal types.
-                 * @function fromObject
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {Object.<string,*>} object Plain object
-                 * @returns {miti99.caro.protocol.GameResetRequest} GameResetRequest
-                 */
-                GameResetRequest.fromObject = function fromObject(object) {
-                    if (object instanceof $root.miti99.caro.protocol.GameResetRequest)
-                        return object;
-                    return new $root.miti99.caro.protocol.GameResetRequest();
-                };
-
-                /**
-                 * Creates a plain object from a GameResetRequest message. Also converts values to other types if specified.
-                 * @function toObject
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {miti99.caro.protocol.GameResetRequest} message GameResetRequest
-                 * @param {$protobuf.IConversionOptions} [options] Conversion options
-                 * @returns {Object.<string,*>} Plain object
-                 */
-                GameResetRequest.toObject = function toObject() {
-                    return {};
-                };
-
-                /**
-                 * Converts this GameResetRequest to JSON.
-                 * @function toJSON
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @instance
-                 * @returns {Object.<string,*>} JSON object
-                 */
-                GameResetRequest.prototype.toJSON = function toJSON() {
-                    return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-                };
-
-                /**
-                 * Gets the default type url for GameResetRequest
-                 * @function getTypeUrl
-                 * @memberof miti99.caro.protocol.GameResetRequest
-                 * @static
-                 * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns {string} The default type url
-                 */
-                GameResetRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-                    if (typeUrlPrefix === undefined) {
-                        typeUrlPrefix = "type.googleapis.com";
-                    }
-                    return typeUrlPrefix + "/miti99.caro.protocol.GameResetRequest";
-                };
-
-                return GameResetRequest;
-            })();
-
             protocol.WatchGameRequest = (function() {
 
                 /**
@@ -2849,7 +2478,7 @@ export const miti99 = $root.miti99 = (() => {
                 function WatchGameRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -2882,9 +2511,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                WatchGameRequest.encode = function encode(message, writer) {
+                WatchGameRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     return writer;
@@ -2900,7 +2533,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 WatchGameRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -2914,10 +2547,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                WatchGameRequest.decode = function decode(reader, length, error) {
+                WatchGameRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.WatchGameRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.WatchGameRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -2928,9 +2575,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -2959,10 +2611,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                WatchGameRequest.verify = function verify(message) {
+                WatchGameRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
                     return null;
@@ -2976,9 +2632,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.WatchGameRequest} WatchGameRequest
                  */
-                WatchGameRequest.fromObject = function fromObject(object) {
+                WatchGameRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.WatchGameRequest)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.WatchGameRequest: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.WatchGameRequest();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -2994,13 +2656,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                WatchGameRequest.toObject = function toObject(message, options) {
+                WatchGameRequest.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.roomId = 0;
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
                     return object;
                 };
@@ -3053,7 +2719,7 @@ export const miti99 = $root.miti99 = (() => {
                 function WatchGameExitRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -3078,9 +2744,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                WatchGameExitRequest.encode = function encode(message, writer) {
+                WatchGameExitRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -3094,7 +2764,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 WatchGameExitRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -3108,19 +2778,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                WatchGameExitRequest.decode = function decode(reader, length, error) {
+                WatchGameExitRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.WatchGameExitRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.WatchGameExitRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -3149,9 +2838,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                WatchGameExitRequest.verify = function verify(message) {
+                WatchGameExitRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -3163,7 +2856,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.WatchGameExitRequest} WatchGameExitRequest
                  */
-                WatchGameExitRequest.fromObject = function fromObject(object) {
+                WatchGameExitRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.WatchGameExitRequest)
                         return object;
                     return new $root.miti99.caro.protocol.WatchGameExitRequest();
@@ -3230,7 +2923,7 @@ export const miti99 = $root.miti99 = (() => {
                 function ClientExitRequest(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -3255,9 +2948,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ClientExitRequest.encode = function encode(message, writer) {
+                ClientExitRequest.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -3271,7 +2968,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 ClientExitRequest.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -3285,19 +2982,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ClientExitRequest.decode = function decode(reader, length, error) {
+                ClientExitRequest.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.ClientExitRequest();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.ClientExitRequest();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -3326,9 +3042,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                ClientExitRequest.verify = function verify(message) {
+                ClientExitRequest.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -3340,7 +3060,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.ClientExitRequest} ClientExitRequest
                  */
-                ClientExitRequest.fromObject = function fromObject(object) {
+                ClientExitRequest.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.ClientExitRequest)
                         return object;
                     return new $root.miti99.caro.protocol.ClientExitRequest();
@@ -3427,7 +3147,7 @@ export const miti99 = $root.miti99 = (() => {
                 function Response(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -3626,49 +3346,53 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                Response.encode = function encode(message, writer) {
+                Response.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.clientConnect != null && Object.hasOwnProperty.call(message, "clientConnect"))
-                        $root.miti99.caro.protocol.ClientConnectResponse.encode(message.clientConnect, writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                        $root.miti99.caro.protocol.ClientConnectResponse.encode(message.clientConnect, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
                     if (message.nicknameSet != null && Object.hasOwnProperty.call(message, "nicknameSet"))
-                        $root.miti99.caro.protocol.NicknameSetResponse.encode(message.nicknameSet, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
+                        $root.miti99.caro.protocol.NicknameSetResponse.encode(message.nicknameSet, writer.uint32(/* id 2, wireType 2 =*/18).fork(), q + 1).ldelim();
                     if (message.showOptions != null && Object.hasOwnProperty.call(message, "showOptions"))
-                        $root.miti99.caro.protocol.ShowOptionsResponse.encode(message.showOptions, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+                        $root.miti99.caro.protocol.ShowOptionsResponse.encode(message.showOptions, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
                     if (message.showRooms != null && Object.hasOwnProperty.call(message, "showRooms"))
-                        $root.miti99.caro.protocol.ShowRoomsResponse.encode(message.showRooms, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+                        $root.miti99.caro.protocol.ShowRoomsResponse.encode(message.showRooms, writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
                     if (message.roomCreateSuccess != null && Object.hasOwnProperty.call(message, "roomCreateSuccess"))
-                        $root.miti99.caro.protocol.RoomCreateSuccessResponse.encode(message.roomCreateSuccess, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+                        $root.miti99.caro.protocol.RoomCreateSuccessResponse.encode(message.roomCreateSuccess, writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
                     if (message.roomJoinSuccess != null && Object.hasOwnProperty.call(message, "roomJoinSuccess"))
-                        $root.miti99.caro.protocol.RoomJoinSuccessResponse.encode(message.roomJoinSuccess, writer.uint32(/* id 6, wireType 2 =*/50).fork()).ldelim();
+                        $root.miti99.caro.protocol.RoomJoinSuccessResponse.encode(message.roomJoinSuccess, writer.uint32(/* id 6, wireType 2 =*/50).fork(), q + 1).ldelim();
                     if (message.roomJoinFailFull != null && Object.hasOwnProperty.call(message, "roomJoinFailFull"))
-                        $root.miti99.caro.protocol.RoomJoinFailFullResponse.encode(message.roomJoinFailFull, writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
+                        $root.miti99.caro.protocol.RoomJoinFailFullResponse.encode(message.roomJoinFailFull, writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
                     if (message.roomJoinFailNotFound != null && Object.hasOwnProperty.call(message, "roomJoinFailNotFound"))
-                        $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.encode(message.roomJoinFailNotFound, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+                        $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.encode(message.roomJoinFailNotFound, writer.uint32(/* id 8, wireType 2 =*/66).fork(), q + 1).ldelim();
                     if (message.roomPlayFailNotFound != null && Object.hasOwnProperty.call(message, "roomPlayFailNotFound"))
-                        $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.encode(message.roomPlayFailNotFound, writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
+                        $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.encode(message.roomPlayFailNotFound, writer.uint32(/* id 9, wireType 2 =*/74).fork(), q + 1).ldelim();
                     if (message.gameStarting != null && Object.hasOwnProperty.call(message, "gameStarting"))
-                        $root.miti99.caro.protocol.GameStartingResponse.encode(message.gameStarting, writer.uint32(/* id 10, wireType 2 =*/82).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameStartingResponse.encode(message.gameStarting, writer.uint32(/* id 10, wireType 2 =*/82).fork(), q + 1).ldelim();
                     if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady"))
-                        $root.miti99.caro.protocol.GameReadyResponse.encode(message.gameReady, writer.uint32(/* id 11, wireType 2 =*/90).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameReadyResponse.encode(message.gameReady, writer.uint32(/* id 11, wireType 2 =*/90).fork(), q + 1).ldelim();
                     if (message.gameMoveSuccess != null && Object.hasOwnProperty.call(message, "gameMoveSuccess"))
-                        $root.miti99.caro.protocol.GameMoveSuccessResponse.encode(message.gameMoveSuccess, writer.uint32(/* id 12, wireType 2 =*/98).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveSuccessResponse.encode(message.gameMoveSuccess, writer.uint32(/* id 12, wireType 2 =*/98).fork(), q + 1).ldelim();
                     if (message.gameMoveInvalid != null && Object.hasOwnProperty.call(message, "gameMoveInvalid"))
-                        $root.miti99.caro.protocol.GameMoveInvalidResponse.encode(message.gameMoveInvalid, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveInvalidResponse.encode(message.gameMoveInvalid, writer.uint32(/* id 13, wireType 2 =*/106).fork(), q + 1).ldelim();
                     if (message.gameMoveOccupied != null && Object.hasOwnProperty.call(message, "gameMoveOccupied"))
-                        $root.miti99.caro.protocol.GameMoveOccupiedResponse.encode(message.gameMoveOccupied, writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveOccupiedResponse.encode(message.gameMoveOccupied, writer.uint32(/* id 14, wireType 2 =*/114).fork(), q + 1).ldelim();
                     if (message.gameMoveOutOfBounds != null && Object.hasOwnProperty.call(message, "gameMoveOutOfBounds"))
-                        $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.encode(message.gameMoveOutOfBounds, writer.uint32(/* id 15, wireType 2 =*/122).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.encode(message.gameMoveOutOfBounds, writer.uint32(/* id 15, wireType 2 =*/122).fork(), q + 1).ldelim();
                     if (message.gameMoveNotYourTurn != null && Object.hasOwnProperty.call(message, "gameMoveNotYourTurn"))
-                        $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.encode(message.gameMoveNotYourTurn, writer.uint32(/* id 16, wireType 2 =*/130).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.encode(message.gameMoveNotYourTurn, writer.uint32(/* id 16, wireType 2 =*/130).fork(), q + 1).ldelim();
                     if (message.gameOver != null && Object.hasOwnProperty.call(message, "gameOver"))
-                        $root.miti99.caro.protocol.GameOverResponse.encode(message.gameOver, writer.uint32(/* id 17, wireType 2 =*/138).fork()).ldelim();
+                        $root.miti99.caro.protocol.GameOverResponse.encode(message.gameOver, writer.uint32(/* id 17, wireType 2 =*/138).fork(), q + 1).ldelim();
                     if (message.pveDifficultyNotSupport != null && Object.hasOwnProperty.call(message, "pveDifficultyNotSupport"))
-                        $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.encode(message.pveDifficultyNotSupport, writer.uint32(/* id 18, wireType 2 =*/146).fork()).ldelim();
+                        $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.encode(message.pveDifficultyNotSupport, writer.uint32(/* id 18, wireType 2 =*/146).fork(), q + 1).ldelim();
                     if (message.watchGameSuccess != null && Object.hasOwnProperty.call(message, "watchGameSuccess"))
-                        $root.miti99.caro.protocol.WatchGameSuccessResponse.encode(message.watchGameSuccess, writer.uint32(/* id 19, wireType 2 =*/154).fork()).ldelim();
+                        $root.miti99.caro.protocol.WatchGameSuccessResponse.encode(message.watchGameSuccess, writer.uint32(/* id 19, wireType 2 =*/154).fork(), q + 1).ldelim();
                     if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit"))
-                        $root.miti99.caro.protocol.ClientExitResponse.encode(message.clientExit, writer.uint32(/* id 20, wireType 2 =*/162).fork()).ldelim();
+                        $root.miti99.caro.protocol.ClientExitResponse.encode(message.clientExit, writer.uint32(/* id 20, wireType 2 =*/162).fork(), q + 1).ldelim();
                     return writer;
                 };
 
@@ -3682,7 +3406,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 Response.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -3696,99 +3420,118 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                Response.decode = function decode(reader, length, error) {
+                Response.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.Response();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.Response();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         case 1: {
-                                message.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.decode(reader, reader.uint32());
+                                message.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 2: {
-                                message.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.decode(reader, reader.uint32());
+                                message.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 3: {
-                                message.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.decode(reader, reader.uint32());
+                                message.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 4: {
-                                message.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.decode(reader, reader.uint32());
+                                message.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 5: {
-                                message.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.decode(reader, reader.uint32());
+                                message.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 6: {
-                                message.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.decode(reader, reader.uint32());
+                                message.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 7: {
-                                message.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.decode(reader, reader.uint32());
+                                message.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 8: {
-                                message.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.decode(reader, reader.uint32());
+                                message.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 9: {
-                                message.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.decode(reader, reader.uint32());
+                                message.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 10: {
-                                message.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.decode(reader, reader.uint32());
+                                message.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 11: {
-                                message.gameReady = $root.miti99.caro.protocol.GameReadyResponse.decode(reader, reader.uint32());
+                                message.gameReady = $root.miti99.caro.protocol.GameReadyResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 12: {
-                                message.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.decode(reader, reader.uint32());
+                                message.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 13: {
-                                message.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.decode(reader, reader.uint32());
+                                message.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 14: {
-                                message.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.decode(reader, reader.uint32());
+                                message.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 15: {
-                                message.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.decode(reader, reader.uint32());
+                                message.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 16: {
-                                message.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.decode(reader, reader.uint32());
+                                message.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 17: {
-                                message.gameOver = $root.miti99.caro.protocol.GameOverResponse.decode(reader, reader.uint32());
+                                message.gameOver = $root.miti99.caro.protocol.GameOverResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 18: {
-                                message.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.decode(reader, reader.uint32());
+                                message.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 19: {
-                                message.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.decode(reader, reader.uint32());
+                                message.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         case 20: {
-                                message.clientExit = $root.miti99.caro.protocol.ClientExitResponse.decode(reader, reader.uint32());
+                                message.clientExit = $root.miti99.caro.protocol.ClientExitResponse.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -3817,204 +3560,208 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                Response.verify = function verify(message) {
+                Response.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     let properties = {};
-                    if (message.clientConnect != null && message.hasOwnProperty("clientConnect")) {
+                    if (message.clientConnect != null && Object.hasOwnProperty.call(message, "clientConnect")) {
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.ClientConnectResponse.verify(message.clientConnect);
+                            let error = $root.miti99.caro.protocol.ClientConnectResponse.verify(message.clientConnect, long + 1);
                             if (error)
                                 return "clientConnect." + error;
                         }
                     }
-                    if (message.nicknameSet != null && message.hasOwnProperty("nicknameSet")) {
+                    if (message.nicknameSet != null && Object.hasOwnProperty.call(message, "nicknameSet")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.NicknameSetResponse.verify(message.nicknameSet);
+                            let error = $root.miti99.caro.protocol.NicknameSetResponse.verify(message.nicknameSet, long + 1);
                             if (error)
                                 return "nicknameSet." + error;
                         }
                     }
-                    if (message.showOptions != null && message.hasOwnProperty("showOptions")) {
+                    if (message.showOptions != null && Object.hasOwnProperty.call(message, "showOptions")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.ShowOptionsResponse.verify(message.showOptions);
+                            let error = $root.miti99.caro.protocol.ShowOptionsResponse.verify(message.showOptions, long + 1);
                             if (error)
                                 return "showOptions." + error;
                         }
                     }
-                    if (message.showRooms != null && message.hasOwnProperty("showRooms")) {
+                    if (message.showRooms != null && Object.hasOwnProperty.call(message, "showRooms")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.ShowRoomsResponse.verify(message.showRooms);
+                            let error = $root.miti99.caro.protocol.ShowRoomsResponse.verify(message.showRooms, long + 1);
                             if (error)
                                 return "showRooms." + error;
                         }
                     }
-                    if (message.roomCreateSuccess != null && message.hasOwnProperty("roomCreateSuccess")) {
+                    if (message.roomCreateSuccess != null && Object.hasOwnProperty.call(message, "roomCreateSuccess")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.RoomCreateSuccessResponse.verify(message.roomCreateSuccess);
+                            let error = $root.miti99.caro.protocol.RoomCreateSuccessResponse.verify(message.roomCreateSuccess, long + 1);
                             if (error)
                                 return "roomCreateSuccess." + error;
                         }
                     }
-                    if (message.roomJoinSuccess != null && message.hasOwnProperty("roomJoinSuccess")) {
+                    if (message.roomJoinSuccess != null && Object.hasOwnProperty.call(message, "roomJoinSuccess")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.RoomJoinSuccessResponse.verify(message.roomJoinSuccess);
+                            let error = $root.miti99.caro.protocol.RoomJoinSuccessResponse.verify(message.roomJoinSuccess, long + 1);
                             if (error)
                                 return "roomJoinSuccess." + error;
                         }
                     }
-                    if (message.roomJoinFailFull != null && message.hasOwnProperty("roomJoinFailFull")) {
+                    if (message.roomJoinFailFull != null && Object.hasOwnProperty.call(message, "roomJoinFailFull")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.RoomJoinFailFullResponse.verify(message.roomJoinFailFull);
+                            let error = $root.miti99.caro.protocol.RoomJoinFailFullResponse.verify(message.roomJoinFailFull, long + 1);
                             if (error)
                                 return "roomJoinFailFull." + error;
                         }
                     }
-                    if (message.roomJoinFailNotFound != null && message.hasOwnProperty("roomJoinFailNotFound")) {
+                    if (message.roomJoinFailNotFound != null && Object.hasOwnProperty.call(message, "roomJoinFailNotFound")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.verify(message.roomJoinFailNotFound);
+                            let error = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.verify(message.roomJoinFailNotFound, long + 1);
                             if (error)
                                 return "roomJoinFailNotFound." + error;
                         }
                     }
-                    if (message.roomPlayFailNotFound != null && message.hasOwnProperty("roomPlayFailNotFound")) {
+                    if (message.roomPlayFailNotFound != null && Object.hasOwnProperty.call(message, "roomPlayFailNotFound")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.verify(message.roomPlayFailNotFound);
+                            let error = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.verify(message.roomPlayFailNotFound, long + 1);
                             if (error)
                                 return "roomPlayFailNotFound." + error;
                         }
                     }
-                    if (message.gameStarting != null && message.hasOwnProperty("gameStarting")) {
+                    if (message.gameStarting != null && Object.hasOwnProperty.call(message, "gameStarting")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameStartingResponse.verify(message.gameStarting);
+                            let error = $root.miti99.caro.protocol.GameStartingResponse.verify(message.gameStarting, long + 1);
                             if (error)
                                 return "gameStarting." + error;
                         }
                     }
-                    if (message.gameReady != null && message.hasOwnProperty("gameReady")) {
+                    if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameReadyResponse.verify(message.gameReady);
+                            let error = $root.miti99.caro.protocol.GameReadyResponse.verify(message.gameReady, long + 1);
                             if (error)
                                 return "gameReady." + error;
                         }
                     }
-                    if (message.gameMoveSuccess != null && message.hasOwnProperty("gameMoveSuccess")) {
+                    if (message.gameMoveSuccess != null && Object.hasOwnProperty.call(message, "gameMoveSuccess")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveSuccessResponse.verify(message.gameMoveSuccess);
+                            let error = $root.miti99.caro.protocol.GameMoveSuccessResponse.verify(message.gameMoveSuccess, long + 1);
                             if (error)
                                 return "gameMoveSuccess." + error;
                         }
                     }
-                    if (message.gameMoveInvalid != null && message.hasOwnProperty("gameMoveInvalid")) {
+                    if (message.gameMoveInvalid != null && Object.hasOwnProperty.call(message, "gameMoveInvalid")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveInvalidResponse.verify(message.gameMoveInvalid);
+                            let error = $root.miti99.caro.protocol.GameMoveInvalidResponse.verify(message.gameMoveInvalid, long + 1);
                             if (error)
                                 return "gameMoveInvalid." + error;
                         }
                     }
-                    if (message.gameMoveOccupied != null && message.hasOwnProperty("gameMoveOccupied")) {
+                    if (message.gameMoveOccupied != null && Object.hasOwnProperty.call(message, "gameMoveOccupied")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveOccupiedResponse.verify(message.gameMoveOccupied);
+                            let error = $root.miti99.caro.protocol.GameMoveOccupiedResponse.verify(message.gameMoveOccupied, long + 1);
                             if (error)
                                 return "gameMoveOccupied." + error;
                         }
                     }
-                    if (message.gameMoveOutOfBounds != null && message.hasOwnProperty("gameMoveOutOfBounds")) {
+                    if (message.gameMoveOutOfBounds != null && Object.hasOwnProperty.call(message, "gameMoveOutOfBounds")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.verify(message.gameMoveOutOfBounds);
+                            let error = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.verify(message.gameMoveOutOfBounds, long + 1);
                             if (error)
                                 return "gameMoveOutOfBounds." + error;
                         }
                     }
-                    if (message.gameMoveNotYourTurn != null && message.hasOwnProperty("gameMoveNotYourTurn")) {
+                    if (message.gameMoveNotYourTurn != null && Object.hasOwnProperty.call(message, "gameMoveNotYourTurn")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.verify(message.gameMoveNotYourTurn);
+                            let error = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.verify(message.gameMoveNotYourTurn, long + 1);
                             if (error)
                                 return "gameMoveNotYourTurn." + error;
                         }
                     }
-                    if (message.gameOver != null && message.hasOwnProperty("gameOver")) {
+                    if (message.gameOver != null && Object.hasOwnProperty.call(message, "gameOver")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.GameOverResponse.verify(message.gameOver);
+                            let error = $root.miti99.caro.protocol.GameOverResponse.verify(message.gameOver, long + 1);
                             if (error)
                                 return "gameOver." + error;
                         }
                     }
-                    if (message.pveDifficultyNotSupport != null && message.hasOwnProperty("pveDifficultyNotSupport")) {
+                    if (message.pveDifficultyNotSupport != null && Object.hasOwnProperty.call(message, "pveDifficultyNotSupport")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.verify(message.pveDifficultyNotSupport);
+                            let error = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.verify(message.pveDifficultyNotSupport, long + 1);
                             if (error)
                                 return "pveDifficultyNotSupport." + error;
                         }
                     }
-                    if (message.watchGameSuccess != null && message.hasOwnProperty("watchGameSuccess")) {
+                    if (message.watchGameSuccess != null && Object.hasOwnProperty.call(message, "watchGameSuccess")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.WatchGameSuccessResponse.verify(message.watchGameSuccess);
+                            let error = $root.miti99.caro.protocol.WatchGameSuccessResponse.verify(message.watchGameSuccess, long + 1);
                             if (error)
                                 return "watchGameSuccess." + error;
                         }
                     }
-                    if (message.clientExit != null && message.hasOwnProperty("clientExit")) {
+                    if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit")) {
                         if (properties.payload === 1)
                             return "payload: multiple values";
                         properties.payload = 1;
                         {
-                            let error = $root.miti99.caro.protocol.ClientExitResponse.verify(message.clientExit);
+                            let error = $root.miti99.caro.protocol.ClientExitResponse.verify(message.clientExit, long + 1);
                             if (error)
                                 return "clientExit." + error;
                         }
@@ -4030,109 +3777,115 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.Response} Response
                  */
-                Response.fromObject = function fromObject(object) {
+                Response.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.Response)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.Response: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.Response();
                     if (object.clientConnect != null) {
-                        if (typeof object.clientConnect !== "object")
+                        if (!$util.isObject(object.clientConnect))
                             throw TypeError(".miti99.caro.protocol.Response.clientConnect: object expected");
-                        message.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.fromObject(object.clientConnect);
+                        message.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.fromObject(object.clientConnect, long + 1);
                     }
                     if (object.nicknameSet != null) {
-                        if (typeof object.nicknameSet !== "object")
+                        if (!$util.isObject(object.nicknameSet))
                             throw TypeError(".miti99.caro.protocol.Response.nicknameSet: object expected");
-                        message.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.fromObject(object.nicknameSet);
+                        message.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.fromObject(object.nicknameSet, long + 1);
                     }
                     if (object.showOptions != null) {
-                        if (typeof object.showOptions !== "object")
+                        if (!$util.isObject(object.showOptions))
                             throw TypeError(".miti99.caro.protocol.Response.showOptions: object expected");
-                        message.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.fromObject(object.showOptions);
+                        message.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.fromObject(object.showOptions, long + 1);
                     }
                     if (object.showRooms != null) {
-                        if (typeof object.showRooms !== "object")
+                        if (!$util.isObject(object.showRooms))
                             throw TypeError(".miti99.caro.protocol.Response.showRooms: object expected");
-                        message.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.fromObject(object.showRooms);
+                        message.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.fromObject(object.showRooms, long + 1);
                     }
                     if (object.roomCreateSuccess != null) {
-                        if (typeof object.roomCreateSuccess !== "object")
+                        if (!$util.isObject(object.roomCreateSuccess))
                             throw TypeError(".miti99.caro.protocol.Response.roomCreateSuccess: object expected");
-                        message.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.fromObject(object.roomCreateSuccess);
+                        message.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.fromObject(object.roomCreateSuccess, long + 1);
                     }
                     if (object.roomJoinSuccess != null) {
-                        if (typeof object.roomJoinSuccess !== "object")
+                        if (!$util.isObject(object.roomJoinSuccess))
                             throw TypeError(".miti99.caro.protocol.Response.roomJoinSuccess: object expected");
-                        message.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.fromObject(object.roomJoinSuccess);
+                        message.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.fromObject(object.roomJoinSuccess, long + 1);
                     }
                     if (object.roomJoinFailFull != null) {
-                        if (typeof object.roomJoinFailFull !== "object")
+                        if (!$util.isObject(object.roomJoinFailFull))
                             throw TypeError(".miti99.caro.protocol.Response.roomJoinFailFull: object expected");
-                        message.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.fromObject(object.roomJoinFailFull);
+                        message.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.fromObject(object.roomJoinFailFull, long + 1);
                     }
                     if (object.roomJoinFailNotFound != null) {
-                        if (typeof object.roomJoinFailNotFound !== "object")
+                        if (!$util.isObject(object.roomJoinFailNotFound))
                             throw TypeError(".miti99.caro.protocol.Response.roomJoinFailNotFound: object expected");
-                        message.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.fromObject(object.roomJoinFailNotFound);
+                        message.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.fromObject(object.roomJoinFailNotFound, long + 1);
                     }
                     if (object.roomPlayFailNotFound != null) {
-                        if (typeof object.roomPlayFailNotFound !== "object")
+                        if (!$util.isObject(object.roomPlayFailNotFound))
                             throw TypeError(".miti99.caro.protocol.Response.roomPlayFailNotFound: object expected");
-                        message.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.fromObject(object.roomPlayFailNotFound);
+                        message.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.fromObject(object.roomPlayFailNotFound, long + 1);
                     }
                     if (object.gameStarting != null) {
-                        if (typeof object.gameStarting !== "object")
+                        if (!$util.isObject(object.gameStarting))
                             throw TypeError(".miti99.caro.protocol.Response.gameStarting: object expected");
-                        message.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.fromObject(object.gameStarting);
+                        message.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.fromObject(object.gameStarting, long + 1);
                     }
                     if (object.gameReady != null) {
-                        if (typeof object.gameReady !== "object")
+                        if (!$util.isObject(object.gameReady))
                             throw TypeError(".miti99.caro.protocol.Response.gameReady: object expected");
-                        message.gameReady = $root.miti99.caro.protocol.GameReadyResponse.fromObject(object.gameReady);
+                        message.gameReady = $root.miti99.caro.protocol.GameReadyResponse.fromObject(object.gameReady, long + 1);
                     }
                     if (object.gameMoveSuccess != null) {
-                        if (typeof object.gameMoveSuccess !== "object")
+                        if (!$util.isObject(object.gameMoveSuccess))
                             throw TypeError(".miti99.caro.protocol.Response.gameMoveSuccess: object expected");
-                        message.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.fromObject(object.gameMoveSuccess);
+                        message.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.fromObject(object.gameMoveSuccess, long + 1);
                     }
                     if (object.gameMoveInvalid != null) {
-                        if (typeof object.gameMoveInvalid !== "object")
+                        if (!$util.isObject(object.gameMoveInvalid))
                             throw TypeError(".miti99.caro.protocol.Response.gameMoveInvalid: object expected");
-                        message.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.fromObject(object.gameMoveInvalid);
+                        message.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.fromObject(object.gameMoveInvalid, long + 1);
                     }
                     if (object.gameMoveOccupied != null) {
-                        if (typeof object.gameMoveOccupied !== "object")
+                        if (!$util.isObject(object.gameMoveOccupied))
                             throw TypeError(".miti99.caro.protocol.Response.gameMoveOccupied: object expected");
-                        message.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.fromObject(object.gameMoveOccupied);
+                        message.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.fromObject(object.gameMoveOccupied, long + 1);
                     }
                     if (object.gameMoveOutOfBounds != null) {
-                        if (typeof object.gameMoveOutOfBounds !== "object")
+                        if (!$util.isObject(object.gameMoveOutOfBounds))
                             throw TypeError(".miti99.caro.protocol.Response.gameMoveOutOfBounds: object expected");
-                        message.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.fromObject(object.gameMoveOutOfBounds);
+                        message.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.fromObject(object.gameMoveOutOfBounds, long + 1);
                     }
                     if (object.gameMoveNotYourTurn != null) {
-                        if (typeof object.gameMoveNotYourTurn !== "object")
+                        if (!$util.isObject(object.gameMoveNotYourTurn))
                             throw TypeError(".miti99.caro.protocol.Response.gameMoveNotYourTurn: object expected");
-                        message.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.fromObject(object.gameMoveNotYourTurn);
+                        message.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.fromObject(object.gameMoveNotYourTurn, long + 1);
                     }
                     if (object.gameOver != null) {
-                        if (typeof object.gameOver !== "object")
+                        if (!$util.isObject(object.gameOver))
                             throw TypeError(".miti99.caro.protocol.Response.gameOver: object expected");
-                        message.gameOver = $root.miti99.caro.protocol.GameOverResponse.fromObject(object.gameOver);
+                        message.gameOver = $root.miti99.caro.protocol.GameOverResponse.fromObject(object.gameOver, long + 1);
                     }
                     if (object.pveDifficultyNotSupport != null) {
-                        if (typeof object.pveDifficultyNotSupport !== "object")
+                        if (!$util.isObject(object.pveDifficultyNotSupport))
                             throw TypeError(".miti99.caro.protocol.Response.pveDifficultyNotSupport: object expected");
-                        message.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.fromObject(object.pveDifficultyNotSupport);
+                        message.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.fromObject(object.pveDifficultyNotSupport, long + 1);
                     }
                     if (object.watchGameSuccess != null) {
-                        if (typeof object.watchGameSuccess !== "object")
+                        if (!$util.isObject(object.watchGameSuccess))
                             throw TypeError(".miti99.caro.protocol.Response.watchGameSuccess: object expected");
-                        message.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.fromObject(object.watchGameSuccess);
+                        message.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.fromObject(object.watchGameSuccess, long + 1);
                     }
                     if (object.clientExit != null) {
-                        if (typeof object.clientExit !== "object")
+                        if (!$util.isObject(object.clientExit))
                             throw TypeError(".miti99.caro.protocol.Response.clientExit: object expected");
-                        message.clientExit = $root.miti99.caro.protocol.ClientExitResponse.fromObject(object.clientExit);
+                        message.clientExit = $root.miti99.caro.protocol.ClientExitResponse.fromObject(object.clientExit, long + 1);
                     }
                     return message;
                 };
@@ -4146,107 +3899,111 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                Response.toObject = function toObject(message, options) {
+                Response.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
-                    if (message.clientConnect != null && message.hasOwnProperty("clientConnect")) {
-                        object.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.toObject(message.clientConnect, options);
+                    if (message.clientConnect != null && Object.hasOwnProperty.call(message, "clientConnect")) {
+                        object.clientConnect = $root.miti99.caro.protocol.ClientConnectResponse.toObject(message.clientConnect, options, q + 1);
                         if (options.oneofs)
                             object.payload = "clientConnect";
                     }
-                    if (message.nicknameSet != null && message.hasOwnProperty("nicknameSet")) {
-                        object.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.toObject(message.nicknameSet, options);
+                    if (message.nicknameSet != null && Object.hasOwnProperty.call(message, "nicknameSet")) {
+                        object.nicknameSet = $root.miti99.caro.protocol.NicknameSetResponse.toObject(message.nicknameSet, options, q + 1);
                         if (options.oneofs)
                             object.payload = "nicknameSet";
                     }
-                    if (message.showOptions != null && message.hasOwnProperty("showOptions")) {
-                        object.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.toObject(message.showOptions, options);
+                    if (message.showOptions != null && Object.hasOwnProperty.call(message, "showOptions")) {
+                        object.showOptions = $root.miti99.caro.protocol.ShowOptionsResponse.toObject(message.showOptions, options, q + 1);
                         if (options.oneofs)
                             object.payload = "showOptions";
                     }
-                    if (message.showRooms != null && message.hasOwnProperty("showRooms")) {
-                        object.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.toObject(message.showRooms, options);
+                    if (message.showRooms != null && Object.hasOwnProperty.call(message, "showRooms")) {
+                        object.showRooms = $root.miti99.caro.protocol.ShowRoomsResponse.toObject(message.showRooms, options, q + 1);
                         if (options.oneofs)
                             object.payload = "showRooms";
                     }
-                    if (message.roomCreateSuccess != null && message.hasOwnProperty("roomCreateSuccess")) {
-                        object.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.toObject(message.roomCreateSuccess, options);
+                    if (message.roomCreateSuccess != null && Object.hasOwnProperty.call(message, "roomCreateSuccess")) {
+                        object.roomCreateSuccess = $root.miti99.caro.protocol.RoomCreateSuccessResponse.toObject(message.roomCreateSuccess, options, q + 1);
                         if (options.oneofs)
                             object.payload = "roomCreateSuccess";
                     }
-                    if (message.roomJoinSuccess != null && message.hasOwnProperty("roomJoinSuccess")) {
-                        object.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.toObject(message.roomJoinSuccess, options);
+                    if (message.roomJoinSuccess != null && Object.hasOwnProperty.call(message, "roomJoinSuccess")) {
+                        object.roomJoinSuccess = $root.miti99.caro.protocol.RoomJoinSuccessResponse.toObject(message.roomJoinSuccess, options, q + 1);
                         if (options.oneofs)
                             object.payload = "roomJoinSuccess";
                     }
-                    if (message.roomJoinFailFull != null && message.hasOwnProperty("roomJoinFailFull")) {
-                        object.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.toObject(message.roomJoinFailFull, options);
+                    if (message.roomJoinFailFull != null && Object.hasOwnProperty.call(message, "roomJoinFailFull")) {
+                        object.roomJoinFailFull = $root.miti99.caro.protocol.RoomJoinFailFullResponse.toObject(message.roomJoinFailFull, options, q + 1);
                         if (options.oneofs)
                             object.payload = "roomJoinFailFull";
                     }
-                    if (message.roomJoinFailNotFound != null && message.hasOwnProperty("roomJoinFailNotFound")) {
-                        object.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.toObject(message.roomJoinFailNotFound, options);
+                    if (message.roomJoinFailNotFound != null && Object.hasOwnProperty.call(message, "roomJoinFailNotFound")) {
+                        object.roomJoinFailNotFound = $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse.toObject(message.roomJoinFailNotFound, options, q + 1);
                         if (options.oneofs)
                             object.payload = "roomJoinFailNotFound";
                     }
-                    if (message.roomPlayFailNotFound != null && message.hasOwnProperty("roomPlayFailNotFound")) {
-                        object.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.toObject(message.roomPlayFailNotFound, options);
+                    if (message.roomPlayFailNotFound != null && Object.hasOwnProperty.call(message, "roomPlayFailNotFound")) {
+                        object.roomPlayFailNotFound = $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse.toObject(message.roomPlayFailNotFound, options, q + 1);
                         if (options.oneofs)
                             object.payload = "roomPlayFailNotFound";
                     }
-                    if (message.gameStarting != null && message.hasOwnProperty("gameStarting")) {
-                        object.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.toObject(message.gameStarting, options);
+                    if (message.gameStarting != null && Object.hasOwnProperty.call(message, "gameStarting")) {
+                        object.gameStarting = $root.miti99.caro.protocol.GameStartingResponse.toObject(message.gameStarting, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameStarting";
                     }
-                    if (message.gameReady != null && message.hasOwnProperty("gameReady")) {
-                        object.gameReady = $root.miti99.caro.protocol.GameReadyResponse.toObject(message.gameReady, options);
+                    if (message.gameReady != null && Object.hasOwnProperty.call(message, "gameReady")) {
+                        object.gameReady = $root.miti99.caro.protocol.GameReadyResponse.toObject(message.gameReady, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameReady";
                     }
-                    if (message.gameMoveSuccess != null && message.hasOwnProperty("gameMoveSuccess")) {
-                        object.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.toObject(message.gameMoveSuccess, options);
+                    if (message.gameMoveSuccess != null && Object.hasOwnProperty.call(message, "gameMoveSuccess")) {
+                        object.gameMoveSuccess = $root.miti99.caro.protocol.GameMoveSuccessResponse.toObject(message.gameMoveSuccess, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMoveSuccess";
                     }
-                    if (message.gameMoveInvalid != null && message.hasOwnProperty("gameMoveInvalid")) {
-                        object.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.toObject(message.gameMoveInvalid, options);
+                    if (message.gameMoveInvalid != null && Object.hasOwnProperty.call(message, "gameMoveInvalid")) {
+                        object.gameMoveInvalid = $root.miti99.caro.protocol.GameMoveInvalidResponse.toObject(message.gameMoveInvalid, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMoveInvalid";
                     }
-                    if (message.gameMoveOccupied != null && message.hasOwnProperty("gameMoveOccupied")) {
-                        object.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.toObject(message.gameMoveOccupied, options);
+                    if (message.gameMoveOccupied != null && Object.hasOwnProperty.call(message, "gameMoveOccupied")) {
+                        object.gameMoveOccupied = $root.miti99.caro.protocol.GameMoveOccupiedResponse.toObject(message.gameMoveOccupied, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMoveOccupied";
                     }
-                    if (message.gameMoveOutOfBounds != null && message.hasOwnProperty("gameMoveOutOfBounds")) {
-                        object.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.toObject(message.gameMoveOutOfBounds, options);
+                    if (message.gameMoveOutOfBounds != null && Object.hasOwnProperty.call(message, "gameMoveOutOfBounds")) {
+                        object.gameMoveOutOfBounds = $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse.toObject(message.gameMoveOutOfBounds, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMoveOutOfBounds";
                     }
-                    if (message.gameMoveNotYourTurn != null && message.hasOwnProperty("gameMoveNotYourTurn")) {
-                        object.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.toObject(message.gameMoveNotYourTurn, options);
+                    if (message.gameMoveNotYourTurn != null && Object.hasOwnProperty.call(message, "gameMoveNotYourTurn")) {
+                        object.gameMoveNotYourTurn = $root.miti99.caro.protocol.GameMoveNotYourTurnResponse.toObject(message.gameMoveNotYourTurn, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameMoveNotYourTurn";
                     }
-                    if (message.gameOver != null && message.hasOwnProperty("gameOver")) {
-                        object.gameOver = $root.miti99.caro.protocol.GameOverResponse.toObject(message.gameOver, options);
+                    if (message.gameOver != null && Object.hasOwnProperty.call(message, "gameOver")) {
+                        object.gameOver = $root.miti99.caro.protocol.GameOverResponse.toObject(message.gameOver, options, q + 1);
                         if (options.oneofs)
                             object.payload = "gameOver";
                     }
-                    if (message.pveDifficultyNotSupport != null && message.hasOwnProperty("pveDifficultyNotSupport")) {
-                        object.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.toObject(message.pveDifficultyNotSupport, options);
+                    if (message.pveDifficultyNotSupport != null && Object.hasOwnProperty.call(message, "pveDifficultyNotSupport")) {
+                        object.pveDifficultyNotSupport = $root.miti99.caro.protocol.PveDifficultyNotSupportResponse.toObject(message.pveDifficultyNotSupport, options, q + 1);
                         if (options.oneofs)
                             object.payload = "pveDifficultyNotSupport";
                     }
-                    if (message.watchGameSuccess != null && message.hasOwnProperty("watchGameSuccess")) {
-                        object.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.toObject(message.watchGameSuccess, options);
+                    if (message.watchGameSuccess != null && Object.hasOwnProperty.call(message, "watchGameSuccess")) {
+                        object.watchGameSuccess = $root.miti99.caro.protocol.WatchGameSuccessResponse.toObject(message.watchGameSuccess, options, q + 1);
                         if (options.oneofs)
                             object.payload = "watchGameSuccess";
                     }
-                    if (message.clientExit != null && message.hasOwnProperty("clientExit")) {
-                        object.clientExit = $root.miti99.caro.protocol.ClientExitResponse.toObject(message.clientExit, options);
+                    if (message.clientExit != null && Object.hasOwnProperty.call(message, "clientExit")) {
+                        object.clientExit = $root.miti99.caro.protocol.ClientExitResponse.toObject(message.clientExit, options, q + 1);
                         if (options.oneofs)
                             object.payload = "clientExit";
                     }
@@ -4302,7 +4059,7 @@ export const miti99 = $root.miti99 = (() => {
                 function ClientConnectResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -4335,9 +4092,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ClientConnectResponse.encode = function encode(message, writer) {
+                ClientConnectResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.clientId);
                     return writer;
@@ -4353,7 +4114,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 ClientConnectResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -4367,10 +4128,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ClientConnectResponse.decode = function decode(reader, length, error) {
+                ClientConnectResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.ClientConnectResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.ClientConnectResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -4381,9 +4156,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -4412,10 +4192,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                ClientConnectResponse.verify = function verify(message) {
+                ClientConnectResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         if (!$util.isInteger(message.clientId))
                             return "clientId: integer expected";
                     return null;
@@ -4429,9 +4213,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.ClientConnectResponse} ClientConnectResponse
                  */
-                ClientConnectResponse.fromObject = function fromObject(object) {
+                ClientConnectResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.ClientConnectResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.ClientConnectResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.ClientConnectResponse();
                     if (object.clientId != null)
                         message.clientId = object.clientId | 0;
@@ -4447,13 +4237,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                ClientConnectResponse.toObject = function toObject(message, options) {
+                ClientConnectResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.clientId = 0;
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         object.clientId = message.clientId;
                     return object;
                 };
@@ -4507,7 +4301,7 @@ export const miti99 = $root.miti99 = (() => {
                 function NicknameSetResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -4540,9 +4334,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                NicknameSetResponse.encode = function encode(message, writer) {
+                NicknameSetResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.invalidLength != null && Object.hasOwnProperty.call(message, "invalidLength"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.invalidLength);
                     return writer;
@@ -4558,7 +4356,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 NicknameSetResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -4572,10 +4370,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                NicknameSetResponse.decode = function decode(reader, length, error) {
+                NicknameSetResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.NicknameSetResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.NicknameSetResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -4586,9 +4398,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -4617,10 +4434,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                NicknameSetResponse.verify = function verify(message) {
+                NicknameSetResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.invalidLength != null && message.hasOwnProperty("invalidLength"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.invalidLength != null && Object.hasOwnProperty.call(message, "invalidLength"))
                         if (!$util.isInteger(message.invalidLength))
                             return "invalidLength: integer expected";
                     return null;
@@ -4634,9 +4455,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.NicknameSetResponse} NicknameSetResponse
                  */
-                NicknameSetResponse.fromObject = function fromObject(object) {
+                NicknameSetResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.NicknameSetResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.NicknameSetResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.NicknameSetResponse();
                     if (object.invalidLength != null)
                         message.invalidLength = object.invalidLength | 0;
@@ -4652,13 +4479,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                NicknameSetResponse.toObject = function toObject(message, options) {
+                NicknameSetResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.invalidLength = 0;
-                    if (message.invalidLength != null && message.hasOwnProperty("invalidLength"))
+                    if (message.invalidLength != null && Object.hasOwnProperty.call(message, "invalidLength"))
                         object.invalidLength = message.invalidLength;
                     return object;
                 };
@@ -4711,7 +4542,7 @@ export const miti99 = $root.miti99 = (() => {
                 function ShowOptionsResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -4736,9 +4567,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ShowOptionsResponse.encode = function encode(message, writer) {
+                ShowOptionsResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -4752,7 +4587,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 ShowOptionsResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -4766,19 +4601,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ShowOptionsResponse.decode = function decode(reader, length, error) {
+                ShowOptionsResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.ShowOptionsResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.ShowOptionsResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -4807,9 +4661,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                ShowOptionsResponse.verify = function verify(message) {
+                ShowOptionsResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -4821,7 +4679,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.ShowOptionsResponse} ShowOptionsResponse
                  */
-                ShowOptionsResponse.fromObject = function fromObject(object) {
+                ShowOptionsResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.ShowOptionsResponse)
                         return object;
                     return new $root.miti99.caro.protocol.ShowOptionsResponse();
@@ -4879,6 +4737,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @property {string|null} [roomOwner] RoomSummary roomOwner
                  * @property {number|null} [roomClientCount] RoomSummary roomClientCount
                  * @property {string|null} [roomType] RoomSummary roomType
+                 * @property {string|null} [status] RoomSummary status
                  */
 
                 /**
@@ -4892,7 +4751,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomSummary(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -4929,6 +4788,14 @@ export const miti99 = $root.miti99 = (() => {
                 RoomSummary.prototype.roomType = "";
 
                 /**
+                 * RoomSummary status.
+                 * @member {string} status
+                 * @memberof miti99.caro.protocol.RoomSummary
+                 * @instance
+                 */
+                RoomSummary.prototype.status = "";
+
+                /**
                  * Creates a new RoomSummary instance using the specified properties.
                  * @function create
                  * @memberof miti99.caro.protocol.RoomSummary
@@ -4949,9 +4816,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomSummary.encode = function encode(message, writer) {
+                RoomSummary.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
@@ -4960,6 +4831,8 @@ export const miti99 = $root.miti99 = (() => {
                         writer.uint32(/* id 3, wireType 0 =*/24).int32(message.roomClientCount);
                     if (message.roomType != null && Object.hasOwnProperty.call(message, "roomType"))
                         writer.uint32(/* id 4, wireType 2 =*/34).string(message.roomType);
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+                        writer.uint32(/* id 5, wireType 2 =*/42).string(message.status);
                     return writer;
                 };
 
@@ -4973,7 +4846,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomSummary.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -4987,10 +4860,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomSummary.decode = function decode(reader, length, error) {
+                RoomSummary.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomSummary();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomSummary();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -5012,10 +4899,19 @@ export const miti99 = $root.miti99 = (() => {
                                 message.roomType = reader.string();
                                 break;
                             }
+                        case 5: {
+                                message.status = reader.string();
+                                break;
+                            }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -5044,21 +4940,28 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomSummary.verify = function verify(message) {
+                RoomSummary.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         if (!$util.isString(message.roomOwner))
                             return "roomOwner: string expected";
-                    if (message.roomClientCount != null && message.hasOwnProperty("roomClientCount"))
+                    if (message.roomClientCount != null && Object.hasOwnProperty.call(message, "roomClientCount"))
                         if (!$util.isInteger(message.roomClientCount))
                             return "roomClientCount: integer expected";
-                    if (message.roomType != null && message.hasOwnProperty("roomType"))
+                    if (message.roomType != null && Object.hasOwnProperty.call(message, "roomType"))
                         if (!$util.isString(message.roomType))
                             return "roomType: string expected";
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+                        if (!$util.isString(message.status))
+                            return "status: string expected";
                     return null;
                 };
 
@@ -5070,9 +4973,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomSummary} RoomSummary
                  */
-                RoomSummary.fromObject = function fromObject(object) {
+                RoomSummary.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomSummary)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.RoomSummary: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.RoomSummary();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -5082,6 +4991,8 @@ export const miti99 = $root.miti99 = (() => {
                         message.roomClientCount = object.roomClientCount | 0;
                     if (object.roomType != null)
                         message.roomType = String(object.roomType);
+                    if (object.status != null)
+                        message.status = String(object.status);
                     return message;
                 };
 
@@ -5094,24 +5005,31 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                RoomSummary.toObject = function toObject(message, options) {
+                RoomSummary.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.roomId = 0;
                         object.roomOwner = "";
                         object.roomClientCount = 0;
                         object.roomType = "";
+                        object.status = "";
                     }
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         object.roomOwner = message.roomOwner;
-                    if (message.roomClientCount != null && message.hasOwnProperty("roomClientCount"))
+                    if (message.roomClientCount != null && Object.hasOwnProperty.call(message, "roomClientCount"))
                         object.roomClientCount = message.roomClientCount;
-                    if (message.roomType != null && message.hasOwnProperty("roomType"))
+                    if (message.roomType != null && Object.hasOwnProperty.call(message, "roomType"))
                         object.roomType = message.roomType;
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+                        object.status = message.status;
                     return object;
                 };
 
@@ -5165,7 +5083,7 @@ export const miti99 = $root.miti99 = (() => {
                     this.rooms = [];
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -5198,12 +5116,16 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ShowRoomsResponse.encode = function encode(message, writer) {
+                ShowRoomsResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.rooms != null && message.rooms.length)
                         for (let i = 0; i < message.rooms.length; ++i)
-                            $root.miti99.caro.protocol.RoomSummary.encode(message.rooms[i], writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                            $root.miti99.caro.protocol.RoomSummary.encode(message.rooms[i], writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
                     return writer;
                 };
 
@@ -5217,7 +5139,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 ShowRoomsResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -5231,10 +5153,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ShowRoomsResponse.decode = function decode(reader, length, error) {
+                ShowRoomsResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.ShowRoomsResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.ShowRoomsResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -5243,13 +5179,18 @@ export const miti99 = $root.miti99 = (() => {
                         case 1: {
                                 if (!(message.rooms && message.rooms.length))
                                     message.rooms = [];
-                                message.rooms.push($root.miti99.caro.protocol.RoomSummary.decode(reader, reader.uint32()));
+                                message.rooms.push($root.miti99.caro.protocol.RoomSummary.decode(reader, reader.uint32(), undefined, long + 1));
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -5278,14 +5219,18 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                ShowRoomsResponse.verify = function verify(message) {
+                ShowRoomsResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.rooms != null && message.hasOwnProperty("rooms")) {
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.rooms != null && Object.hasOwnProperty.call(message, "rooms")) {
                         if (!Array.isArray(message.rooms))
                             return "rooms: array expected";
                         for (let i = 0; i < message.rooms.length; ++i) {
-                            let error = $root.miti99.caro.protocol.RoomSummary.verify(message.rooms[i]);
+                            let error = $root.miti99.caro.protocol.RoomSummary.verify(message.rooms[i], long + 1);
                             if (error)
                                 return "rooms." + error;
                         }
@@ -5301,18 +5246,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.ShowRoomsResponse} ShowRoomsResponse
                  */
-                ShowRoomsResponse.fromObject = function fromObject(object) {
+                ShowRoomsResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.ShowRoomsResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.ShowRoomsResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.ShowRoomsResponse();
                     if (object.rooms) {
                         if (!Array.isArray(object.rooms))
                             throw TypeError(".miti99.caro.protocol.ShowRoomsResponse.rooms: array expected");
                         message.rooms = [];
                         for (let i = 0; i < object.rooms.length; ++i) {
-                            if (typeof object.rooms[i] !== "object")
+                            if (!$util.isObject(object.rooms[i]))
                                 throw TypeError(".miti99.caro.protocol.ShowRoomsResponse.rooms: object expected");
-                            message.rooms[i] = $root.miti99.caro.protocol.RoomSummary.fromObject(object.rooms[i]);
+                            message.rooms[i] = $root.miti99.caro.protocol.RoomSummary.fromObject(object.rooms[i], long + 1);
                         }
                     }
                     return message;
@@ -5327,16 +5278,20 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                ShowRoomsResponse.toObject = function toObject(message, options) {
+                ShowRoomsResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.arrays || options.defaults)
                         object.rooms = [];
                     if (message.rooms && message.rooms.length) {
                         object.rooms = [];
                         for (let j = 0; j < message.rooms.length; ++j)
-                            object.rooms[j] = $root.miti99.caro.protocol.RoomSummary.toObject(message.rooms[j], options);
+                            object.rooms[j] = $root.miti99.caro.protocol.RoomSummary.toObject(message.rooms[j], options, q + 1);
                     }
                     return object;
                 };
@@ -5392,7 +5347,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomCreateSuccessResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -5441,9 +5396,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomCreateSuccessResponse.encode = function encode(message, writer) {
+                RoomCreateSuccessResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.id != null && Object.hasOwnProperty.call(message, "id"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.id);
                     if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
@@ -5463,7 +5422,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomCreateSuccessResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -5477,10 +5436,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomCreateSuccessResponse.decode = function decode(reader, length, error) {
+                RoomCreateSuccessResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomCreateSuccessResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomCreateSuccessResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -5499,9 +5472,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -5530,16 +5508,20 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomCreateSuccessResponse.verify = function verify(message) {
+                RoomCreateSuccessResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.id != null && message.hasOwnProperty("id"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.id != null && Object.hasOwnProperty.call(message, "id"))
                         if (!$util.isInteger(message.id))
                             return "id: integer expected";
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         if (!$util.isString(message.roomOwner))
                             return "roomOwner: string expected";
-                    if (message.roomType != null && message.hasOwnProperty("roomType"))
+                    if (message.roomType != null && Object.hasOwnProperty.call(message, "roomType"))
                         if (!$util.isString(message.roomType))
                             return "roomType: string expected";
                     return null;
@@ -5553,9 +5535,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomCreateSuccessResponse} RoomCreateSuccessResponse
                  */
-                RoomCreateSuccessResponse.fromObject = function fromObject(object) {
+                RoomCreateSuccessResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomCreateSuccessResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.RoomCreateSuccessResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.RoomCreateSuccessResponse();
                     if (object.id != null)
                         message.id = object.id | 0;
@@ -5575,20 +5563,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                RoomCreateSuccessResponse.toObject = function toObject(message, options) {
+                RoomCreateSuccessResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.id = 0;
                         object.roomOwner = "";
                         object.roomType = "";
                     }
-                    if (message.id != null && message.hasOwnProperty("id"))
+                    if (message.id != null && Object.hasOwnProperty.call(message, "id"))
                         object.id = message.id;
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         object.roomOwner = message.roomOwner;
-                    if (message.roomType != null && message.hasOwnProperty("roomType"))
+                    if (message.roomType != null && Object.hasOwnProperty.call(message, "roomType"))
                         object.roomType = message.roomType;
                     return object;
                 };
@@ -5646,7 +5638,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomJoinSuccessResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -5711,9 +5703,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomJoinSuccessResponse.encode = function encode(message, writer) {
+                RoomJoinSuccessResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.clientId);
                     if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
@@ -5737,7 +5733,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomJoinSuccessResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -5751,10 +5747,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomJoinSuccessResponse.decode = function decode(reader, length, error) {
+                RoomJoinSuccessResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomJoinSuccessResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomJoinSuccessResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -5781,9 +5791,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -5812,22 +5827,26 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomJoinSuccessResponse.verify = function verify(message) {
+                RoomJoinSuccessResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         if (!$util.isInteger(message.clientId))
                             return "clientId: integer expected";
-                    if (message.clientNickname != null && message.hasOwnProperty("clientNickname"))
+                    if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
                         if (!$util.isString(message.clientNickname))
                             return "clientNickname: string expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         if (!$util.isString(message.roomOwner))
                             return "roomOwner: string expected";
-                    if (message.roomClientCount != null && message.hasOwnProperty("roomClientCount"))
+                    if (message.roomClientCount != null && Object.hasOwnProperty.call(message, "roomClientCount"))
                         if (!$util.isInteger(message.roomClientCount))
                             return "roomClientCount: integer expected";
                     return null;
@@ -5841,9 +5860,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomJoinSuccessResponse} RoomJoinSuccessResponse
                  */
-                RoomJoinSuccessResponse.fromObject = function fromObject(object) {
+                RoomJoinSuccessResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomJoinSuccessResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.RoomJoinSuccessResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.RoomJoinSuccessResponse();
                     if (object.clientId != null)
                         message.clientId = object.clientId | 0;
@@ -5867,9 +5892,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                RoomJoinSuccessResponse.toObject = function toObject(message, options) {
+                RoomJoinSuccessResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.clientId = 0;
@@ -5878,15 +5907,15 @@ export const miti99 = $root.miti99 = (() => {
                         object.roomOwner = "";
                         object.roomClientCount = 0;
                     }
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         object.clientId = message.clientId;
-                    if (message.clientNickname != null && message.hasOwnProperty("clientNickname"))
+                    if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
                         object.clientNickname = message.clientNickname;
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         object.roomOwner = message.roomOwner;
-                    if (message.roomClientCount != null && message.hasOwnProperty("roomClientCount"))
+                    if (message.roomClientCount != null && Object.hasOwnProperty.call(message, "roomClientCount"))
                         object.roomClientCount = message.roomClientCount;
                     return object;
                 };
@@ -5941,7 +5970,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomJoinFailFullResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -5982,9 +6011,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomJoinFailFullResponse.encode = function encode(message, writer) {
+                RoomJoinFailFullResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
@@ -6002,7 +6035,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomJoinFailFullResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -6016,10 +6049,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomJoinFailFullResponse.decode = function decode(reader, length, error) {
+                RoomJoinFailFullResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomJoinFailFullResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomJoinFailFullResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -6034,9 +6081,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -6065,13 +6117,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomJoinFailFullResponse.verify = function verify(message) {
+                RoomJoinFailFullResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         if (!$util.isString(message.roomOwner))
                             return "roomOwner: string expected";
                     return null;
@@ -6085,9 +6141,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomJoinFailFullResponse} RoomJoinFailFullResponse
                  */
-                RoomJoinFailFullResponse.fromObject = function fromObject(object) {
+                RoomJoinFailFullResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomJoinFailFullResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.RoomJoinFailFullResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.RoomJoinFailFullResponse();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -6105,17 +6167,21 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                RoomJoinFailFullResponse.toObject = function toObject(message, options) {
+                RoomJoinFailFullResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.roomId = 0;
                         object.roomOwner = "";
                     }
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
-                    if (message.roomOwner != null && message.hasOwnProperty("roomOwner"))
+                    if (message.roomOwner != null && Object.hasOwnProperty.call(message, "roomOwner"))
                         object.roomOwner = message.roomOwner;
                     return object;
                 };
@@ -6169,7 +6235,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomJoinFailNotFoundResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -6202,9 +6268,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomJoinFailNotFoundResponse.encode = function encode(message, writer) {
+                RoomJoinFailNotFoundResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     return writer;
@@ -6220,7 +6290,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomJoinFailNotFoundResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -6234,10 +6304,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomJoinFailNotFoundResponse.decode = function decode(reader, length, error) {
+                RoomJoinFailNotFoundResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -6248,9 +6332,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -6279,10 +6368,14 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomJoinFailNotFoundResponse.verify = function verify(message) {
+                RoomJoinFailNotFoundResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
                     return null;
@@ -6296,9 +6389,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomJoinFailNotFoundResponse} RoomJoinFailNotFoundResponse
                  */
-                RoomJoinFailNotFoundResponse.fromObject = function fromObject(object) {
+                RoomJoinFailNotFoundResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.RoomJoinFailNotFoundResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.RoomJoinFailNotFoundResponse();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -6314,13 +6413,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                RoomJoinFailNotFoundResponse.toObject = function toObject(message, options) {
+                RoomJoinFailNotFoundResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults)
                         object.roomId = 0;
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
                     return object;
                 };
@@ -6373,7 +6476,7 @@ export const miti99 = $root.miti99 = (() => {
                 function RoomPlayFailNotFoundResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -6398,9 +6501,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                RoomPlayFailNotFoundResponse.encode = function encode(message, writer) {
+                RoomPlayFailNotFoundResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -6414,7 +6521,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 RoomPlayFailNotFoundResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -6428,19 +6535,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                RoomPlayFailNotFoundResponse.decode = function decode(reader, length, error) {
+                RoomPlayFailNotFoundResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -6469,9 +6595,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                RoomPlayFailNotFoundResponse.verify = function verify(message) {
+                RoomPlayFailNotFoundResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -6483,7 +6613,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.RoomPlayFailNotFoundResponse} RoomPlayFailNotFoundResponse
                  */
-                RoomPlayFailNotFoundResponse.fromObject = function fromObject(object) {
+                RoomPlayFailNotFoundResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse)
                         return object;
                     return new $root.miti99.caro.protocol.RoomPlayFailNotFoundResponse();
@@ -6556,7 +6686,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameStartingResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -6629,9 +6759,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameStartingResponse.encode = function encode(message, writer) {
+                GameStartingResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     if (message.blackPlayerId != null && Object.hasOwnProperty.call(message, "blackPlayerId"))
@@ -6657,7 +6791,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameStartingResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -6671,10 +6805,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameStartingResponse.decode = function decode(reader, length, error) {
+                GameStartingResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameStartingResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameStartingResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -6705,9 +6853,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -6736,25 +6889,29 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameStartingResponse.verify = function verify(message) {
+                GameStartingResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
-                    if (message.blackPlayerId != null && message.hasOwnProperty("blackPlayerId"))
+                    if (message.blackPlayerId != null && Object.hasOwnProperty.call(message, "blackPlayerId"))
                         if (!$util.isInteger(message.blackPlayerId))
                             return "blackPlayerId: integer expected";
-                    if (message.blackPlayerNickname != null && message.hasOwnProperty("blackPlayerNickname"))
+                    if (message.blackPlayerNickname != null && Object.hasOwnProperty.call(message, "blackPlayerNickname"))
                         if (!$util.isString(message.blackPlayerNickname))
                             return "blackPlayerNickname: string expected";
-                    if (message.whitePlayerId != null && message.hasOwnProperty("whitePlayerId"))
+                    if (message.whitePlayerId != null && Object.hasOwnProperty.call(message, "whitePlayerId"))
                         if (!$util.isInteger(message.whitePlayerId))
                             return "whitePlayerId: integer expected";
-                    if (message.whitePlayerNickname != null && message.hasOwnProperty("whitePlayerNickname"))
+                    if (message.whitePlayerNickname != null && Object.hasOwnProperty.call(message, "whitePlayerNickname"))
                         if (!$util.isString(message.whitePlayerNickname))
                             return "whitePlayerNickname: string expected";
-                    if (message.boardSize != null && message.hasOwnProperty("boardSize"))
+                    if (message.boardSize != null && Object.hasOwnProperty.call(message, "boardSize"))
                         if (!$util.isInteger(message.boardSize))
                             return "boardSize: integer expected";
                     return null;
@@ -6768,9 +6925,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameStartingResponse} GameStartingResponse
                  */
-                GameStartingResponse.fromObject = function fromObject(object) {
+                GameStartingResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameStartingResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.GameStartingResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.GameStartingResponse();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -6796,9 +6959,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                GameStartingResponse.toObject = function toObject(message, options) {
+                GameStartingResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.roomId = 0;
@@ -6808,17 +6975,17 @@ export const miti99 = $root.miti99 = (() => {
                         object.whitePlayerNickname = "";
                         object.boardSize = 0;
                     }
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
-                    if (message.blackPlayerId != null && message.hasOwnProperty("blackPlayerId"))
+                    if (message.blackPlayerId != null && Object.hasOwnProperty.call(message, "blackPlayerId"))
                         object.blackPlayerId = message.blackPlayerId;
-                    if (message.blackPlayerNickname != null && message.hasOwnProperty("blackPlayerNickname"))
+                    if (message.blackPlayerNickname != null && Object.hasOwnProperty.call(message, "blackPlayerNickname"))
                         object.blackPlayerNickname = message.blackPlayerNickname;
-                    if (message.whitePlayerId != null && message.hasOwnProperty("whitePlayerId"))
+                    if (message.whitePlayerId != null && Object.hasOwnProperty.call(message, "whitePlayerId"))
                         object.whitePlayerId = message.whitePlayerId;
-                    if (message.whitePlayerNickname != null && message.hasOwnProperty("whitePlayerNickname"))
+                    if (message.whitePlayerNickname != null && Object.hasOwnProperty.call(message, "whitePlayerNickname"))
                         object.whitePlayerNickname = message.whitePlayerNickname;
-                    if (message.boardSize != null && message.hasOwnProperty("boardSize"))
+                    if (message.boardSize != null && Object.hasOwnProperty.call(message, "boardSize"))
                         object.boardSize = message.boardSize;
                     return object;
                 };
@@ -6874,7 +7041,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameReadyResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -6923,9 +7090,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameReadyResponse.encode = function encode(message, writer) {
+                GameReadyResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
                         writer.uint32(/* id 1, wireType 2 =*/10).string(message.clientNickname);
                     if (message.status != null && Object.hasOwnProperty.call(message, "status"))
@@ -6945,7 +7116,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameReadyResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -6959,10 +7130,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameReadyResponse.decode = function decode(reader, length, error) {
+                GameReadyResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameReadyResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameReadyResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -6981,9 +7166,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -7012,16 +7202,20 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameReadyResponse.verify = function verify(message) {
+                GameReadyResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.clientNickname != null && message.hasOwnProperty("clientNickname"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
                         if (!$util.isString(message.clientNickname))
                             return "clientNickname: string expected";
-                    if (message.status != null && message.hasOwnProperty("status"))
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
                         if (!$util.isString(message.status))
                             return "status: string expected";
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         if (!$util.isInteger(message.clientId))
                             return "clientId: integer expected";
                     return null;
@@ -7035,9 +7229,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameReadyResponse} GameReadyResponse
                  */
-                GameReadyResponse.fromObject = function fromObject(object) {
+                GameReadyResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameReadyResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.GameReadyResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.GameReadyResponse();
                     if (object.clientNickname != null)
                         message.clientNickname = String(object.clientNickname);
@@ -7057,20 +7257,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                GameReadyResponse.toObject = function toObject(message, options) {
+                GameReadyResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.clientNickname = "";
                         object.status = "";
                         object.clientId = 0;
                     }
-                    if (message.clientNickname != null && message.hasOwnProperty("clientNickname"))
+                    if (message.clientNickname != null && Object.hasOwnProperty.call(message, "clientNickname"))
                         object.clientNickname = message.clientNickname;
-                    if (message.status != null && message.hasOwnProperty("status"))
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
                         object.status = message.status;
-                    if (message.clientId != null && message.hasOwnProperty("clientId"))
+                    if (message.clientId != null && Object.hasOwnProperty.call(message, "clientId"))
                         object.clientId = message.clientId;
                     return object;
                 };
@@ -7128,7 +7332,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveSuccessResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -7193,9 +7397,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveSuccessResponse.encode = function encode(message, writer) {
+                GameMoveSuccessResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.row);
                     if (message.col != null && Object.hasOwnProperty.call(message, "col"))
@@ -7219,7 +7427,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveSuccessResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -7233,10 +7441,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveSuccessResponse.decode = function decode(reader, length, error) {
+                GameMoveSuccessResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveSuccessResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveSuccessResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -7263,9 +7485,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -7294,22 +7521,26 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveSuccessResponse.verify = function verify(message) {
+                GameMoveSuccessResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.row != null && message.hasOwnProperty("row"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         if (!$util.isInteger(message.row))
                             return "row: integer expected";
-                    if (message.col != null && message.hasOwnProperty("col"))
+                    if (message.col != null && Object.hasOwnProperty.call(message, "col"))
                         if (!$util.isInteger(message.col))
                             return "col: integer expected";
-                    if (message.piece != null && message.hasOwnProperty("piece"))
+                    if (message.piece != null && Object.hasOwnProperty.call(message, "piece"))
                         if (!$util.isString(message.piece))
                             return "piece: string expected";
-                    if (message.playerNickname != null && message.hasOwnProperty("playerNickname"))
+                    if (message.playerNickname != null && Object.hasOwnProperty.call(message, "playerNickname"))
                         if (!$util.isString(message.playerNickname))
                             return "playerNickname: string expected";
-                    if (message.playerId != null && message.hasOwnProperty("playerId"))
+                    if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
                         if (!$util.isInteger(message.playerId))
                             return "playerId: integer expected";
                     return null;
@@ -7323,9 +7554,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveSuccessResponse} GameMoveSuccessResponse
                  */
-                GameMoveSuccessResponse.fromObject = function fromObject(object) {
+                GameMoveSuccessResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveSuccessResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.GameMoveSuccessResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.GameMoveSuccessResponse();
                     if (object.row != null)
                         message.row = object.row | 0;
@@ -7349,9 +7586,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                GameMoveSuccessResponse.toObject = function toObject(message, options) {
+                GameMoveSuccessResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.row = 0;
@@ -7360,15 +7601,15 @@ export const miti99 = $root.miti99 = (() => {
                         object.playerNickname = "";
                         object.playerId = 0;
                     }
-                    if (message.row != null && message.hasOwnProperty("row"))
+                    if (message.row != null && Object.hasOwnProperty.call(message, "row"))
                         object.row = message.row;
-                    if (message.col != null && message.hasOwnProperty("col"))
+                    if (message.col != null && Object.hasOwnProperty.call(message, "col"))
                         object.col = message.col;
-                    if (message.piece != null && message.hasOwnProperty("piece"))
+                    if (message.piece != null && Object.hasOwnProperty.call(message, "piece"))
                         object.piece = message.piece;
-                    if (message.playerNickname != null && message.hasOwnProperty("playerNickname"))
+                    if (message.playerNickname != null && Object.hasOwnProperty.call(message, "playerNickname"))
                         object.playerNickname = message.playerNickname;
-                    if (message.playerId != null && message.hasOwnProperty("playerId"))
+                    if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
                         object.playerId = message.playerId;
                     return object;
                 };
@@ -7421,7 +7662,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveInvalidResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -7446,9 +7687,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveInvalidResponse.encode = function encode(message, writer) {
+                GameMoveInvalidResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -7462,7 +7707,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveInvalidResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -7476,19 +7721,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveInvalidResponse.decode = function decode(reader, length, error) {
+                GameMoveInvalidResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveInvalidResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveInvalidResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -7517,9 +7781,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveInvalidResponse.verify = function verify(message) {
+                GameMoveInvalidResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -7531,7 +7799,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveInvalidResponse} GameMoveInvalidResponse
                  */
-                GameMoveInvalidResponse.fromObject = function fromObject(object) {
+                GameMoveInvalidResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveInvalidResponse)
                         return object;
                     return new $root.miti99.caro.protocol.GameMoveInvalidResponse();
@@ -7598,7 +7866,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveOccupiedResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -7623,9 +7891,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveOccupiedResponse.encode = function encode(message, writer) {
+                GameMoveOccupiedResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -7639,7 +7911,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveOccupiedResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -7653,19 +7925,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveOccupiedResponse.decode = function decode(reader, length, error) {
+                GameMoveOccupiedResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveOccupiedResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveOccupiedResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -7694,9 +7985,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveOccupiedResponse.verify = function verify(message) {
+                GameMoveOccupiedResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -7708,7 +8003,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveOccupiedResponse} GameMoveOccupiedResponse
                  */
-                GameMoveOccupiedResponse.fromObject = function fromObject(object) {
+                GameMoveOccupiedResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveOccupiedResponse)
                         return object;
                     return new $root.miti99.caro.protocol.GameMoveOccupiedResponse();
@@ -7775,7 +8070,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveOutOfBoundsResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -7800,9 +8095,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveOutOfBoundsResponse.encode = function encode(message, writer) {
+                GameMoveOutOfBoundsResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -7816,7 +8115,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveOutOfBoundsResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -7830,19 +8129,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveOutOfBoundsResponse.decode = function decode(reader, length, error) {
+                GameMoveOutOfBoundsResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -7871,9 +8189,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveOutOfBoundsResponse.verify = function verify(message) {
+                GameMoveOutOfBoundsResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -7885,7 +8207,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveOutOfBoundsResponse} GameMoveOutOfBoundsResponse
                  */
-                GameMoveOutOfBoundsResponse.fromObject = function fromObject(object) {
+                GameMoveOutOfBoundsResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse)
                         return object;
                     return new $root.miti99.caro.protocol.GameMoveOutOfBoundsResponse();
@@ -7952,7 +8274,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameMoveNotYourTurnResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -7977,9 +8299,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameMoveNotYourTurnResponse.encode = function encode(message, writer) {
+                GameMoveNotYourTurnResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -7993,7 +8319,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameMoveNotYourTurnResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -8007,19 +8333,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameMoveNotYourTurnResponse.decode = function decode(reader, length, error) {
+                GameMoveNotYourTurnResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameMoveNotYourTurnResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameMoveNotYourTurnResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -8048,9 +8393,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameMoveNotYourTurnResponse.verify = function verify(message) {
+                GameMoveNotYourTurnResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -8062,7 +8411,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameMoveNotYourTurnResponse} GameMoveNotYourTurnResponse
                  */
-                GameMoveNotYourTurnResponse.fromObject = function fromObject(object) {
+                GameMoveNotYourTurnResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameMoveNotYourTurnResponse)
                         return object;
                     return new $root.miti99.caro.protocol.GameMoveNotYourTurnResponse();
@@ -8131,7 +8480,7 @@ export const miti99 = $root.miti99 = (() => {
                 function GameOverResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -8172,9 +8521,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                GameOverResponse.encode = function encode(message, writer) {
+                GameOverResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.result != null && Object.hasOwnProperty.call(message, "result"))
                         writer.uint32(/* id 1, wireType 2 =*/10).string(message.result);
                     if (message.winnerNickname != null && Object.hasOwnProperty.call(message, "winnerNickname"))
@@ -8192,7 +8545,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 GameOverResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -8206,10 +8559,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                GameOverResponse.decode = function decode(reader, length, error) {
+                GameOverResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.GameOverResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.GameOverResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -8224,9 +8591,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -8255,13 +8627,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                GameOverResponse.verify = function verify(message) {
+                GameOverResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.result != null && message.hasOwnProperty("result"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.result != null && Object.hasOwnProperty.call(message, "result"))
                         if (!$util.isString(message.result))
                             return "result: string expected";
-                    if (message.winnerNickname != null && message.hasOwnProperty("winnerNickname"))
+                    if (message.winnerNickname != null && Object.hasOwnProperty.call(message, "winnerNickname"))
                         if (!$util.isString(message.winnerNickname))
                             return "winnerNickname: string expected";
                     return null;
@@ -8275,9 +8651,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.GameOverResponse} GameOverResponse
                  */
-                GameOverResponse.fromObject = function fromObject(object) {
+                GameOverResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.GameOverResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.GameOverResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.GameOverResponse();
                     if (object.result != null)
                         message.result = String(object.result);
@@ -8295,17 +8677,21 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                GameOverResponse.toObject = function toObject(message, options) {
+                GameOverResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.result = "";
                         object.winnerNickname = "";
                     }
-                    if (message.result != null && message.hasOwnProperty("result"))
+                    if (message.result != null && Object.hasOwnProperty.call(message, "result"))
                         object.result = message.result;
-                    if (message.winnerNickname != null && message.hasOwnProperty("winnerNickname"))
+                    if (message.winnerNickname != null && Object.hasOwnProperty.call(message, "winnerNickname"))
                         object.winnerNickname = message.winnerNickname;
                     return object;
                 };
@@ -8358,7 +8744,7 @@ export const miti99 = $root.miti99 = (() => {
                 function PveDifficultyNotSupportResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -8383,9 +8769,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                PveDifficultyNotSupportResponse.encode = function encode(message, writer) {
+                PveDifficultyNotSupportResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     return writer;
                 };
 
@@ -8399,7 +8789,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 PveDifficultyNotSupportResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -8413,19 +8803,38 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                PveDifficultyNotSupportResponse.decode = function decode(reader, length, error) {
+                PveDifficultyNotSupportResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.PveDifficultyNotSupportResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.PveDifficultyNotSupportResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
                             break;
                         switch (tag >>> 3) {
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -8454,9 +8863,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                PveDifficultyNotSupportResponse.verify = function verify(message) {
+                PveDifficultyNotSupportResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
                     return null;
                 };
 
@@ -8468,7 +8881,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.PveDifficultyNotSupportResponse} PveDifficultyNotSupportResponse
                  */
-                PveDifficultyNotSupportResponse.fromObject = function fromObject(object) {
+                PveDifficultyNotSupportResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.PveDifficultyNotSupportResponse)
                         return object;
                     return new $root.miti99.caro.protocol.PveDifficultyNotSupportResponse();
@@ -8537,7 +8950,7 @@ export const miti99 = $root.miti99 = (() => {
                 function WatchGameSuccessResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -8578,9 +8991,13 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                WatchGameSuccessResponse.encode = function encode(message, writer) {
+                WatchGameSuccessResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.owner != null && Object.hasOwnProperty.call(message, "owner"))
                         writer.uint32(/* id 1, wireType 2 =*/10).string(message.owner);
                     if (message.status != null && Object.hasOwnProperty.call(message, "status"))
@@ -8598,7 +9015,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 WatchGameSuccessResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -8612,10 +9029,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                WatchGameSuccessResponse.decode = function decode(reader, length, error) {
+                WatchGameSuccessResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.WatchGameSuccessResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.WatchGameSuccessResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -8630,9 +9061,14 @@ export const miti99 = $root.miti99 = (() => {
                                 break;
                             }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -8661,13 +9097,17 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                WatchGameSuccessResponse.verify = function verify(message) {
+                WatchGameSuccessResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.owner != null && message.hasOwnProperty("owner"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.owner != null && Object.hasOwnProperty.call(message, "owner"))
                         if (!$util.isString(message.owner))
                             return "owner: string expected";
-                    if (message.status != null && message.hasOwnProperty("status"))
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
                         if (!$util.isString(message.status))
                             return "status: string expected";
                     return null;
@@ -8681,9 +9121,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.WatchGameSuccessResponse} WatchGameSuccessResponse
                  */
-                WatchGameSuccessResponse.fromObject = function fromObject(object) {
+                WatchGameSuccessResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.WatchGameSuccessResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.WatchGameSuccessResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.WatchGameSuccessResponse();
                     if (object.owner != null)
                         message.owner = String(object.owner);
@@ -8701,17 +9147,21 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                WatchGameSuccessResponse.toObject = function toObject(message, options) {
+                WatchGameSuccessResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.owner = "";
                         object.status = "";
                     }
-                    if (message.owner != null && message.hasOwnProperty("owner"))
+                    if (message.owner != null && Object.hasOwnProperty.call(message, "owner"))
                         object.owner = message.owner;
-                    if (message.status != null && message.hasOwnProperty("status"))
+                    if (message.status != null && Object.hasOwnProperty.call(message, "status"))
                         object.status = message.status;
                     return object;
                 };
@@ -8754,6 +9204,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @property {number|null} [roomId] ClientExitResponse roomId
                  * @property {number|null} [exitClientId] ClientExitResponse exitClientId
                  * @property {string|null} [exitClientNickname] ClientExitResponse exitClientNickname
+                 * @property {string|null} [reason] ClientExitResponse reason
                  */
 
                 /**
@@ -8767,7 +9218,7 @@ export const miti99 = $root.miti99 = (() => {
                 function ClientExitResponse(properties) {
                     if (properties)
                         for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
                                 this[keys[i]] = properties[keys[i]];
                 }
 
@@ -8796,6 +9247,14 @@ export const miti99 = $root.miti99 = (() => {
                 ClientExitResponse.prototype.exitClientNickname = "";
 
                 /**
+                 * ClientExitResponse reason.
+                 * @member {string} reason
+                 * @memberof miti99.caro.protocol.ClientExitResponse
+                 * @instance
+                 */
+                ClientExitResponse.prototype.reason = "";
+
+                /**
                  * Creates a new ClientExitResponse instance using the specified properties.
                  * @function create
                  * @memberof miti99.caro.protocol.ClientExitResponse
@@ -8816,15 +9275,21 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ClientExitResponse.encode = function encode(message, writer) {
+                ClientExitResponse.encode = function encode(message, writer, q) {
                     if (!writer)
                         writer = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roomId);
                     if (message.exitClientId != null && Object.hasOwnProperty.call(message, "exitClientId"))
                         writer.uint32(/* id 2, wireType 0 =*/16).int32(message.exitClientId);
                     if (message.exitClientNickname != null && Object.hasOwnProperty.call(message, "exitClientNickname"))
                         writer.uint32(/* id 3, wireType 2 =*/26).string(message.exitClientNickname);
+                    if (message.reason != null && Object.hasOwnProperty.call(message, "reason"))
+                        writer.uint32(/* id 4, wireType 2 =*/34).string(message.reason);
                     return writer;
                 };
 
@@ -8838,7 +9303,7 @@ export const miti99 = $root.miti99 = (() => {
                  * @returns {$protobuf.Writer} Writer
                  */
                 ClientExitResponse.encodeDelimited = function encodeDelimited(message, writer) {
-                    return this.encode(message, writer).ldelim();
+                    return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
                 };
 
                 /**
@@ -8852,10 +9317,24 @@ export const miti99 = $root.miti99 = (() => {
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ClientExitResponse.decode = function decode(reader, length, error) {
+                ClientExitResponse.decode = function decode(reader, length, error, long) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
-                    let end = length === undefined ? reader.len : reader.pos + length, message = new $root.miti99.caro.protocol.ClientExitResponse();
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    let end, message;
+                    if (length === undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = new $root.miti99.caro.protocol.ClientExitResponse();
                     while (reader.pos < end) {
                         let tag = reader.uint32();
                         if (tag === error)
@@ -8873,10 +9352,19 @@ export const miti99 = $root.miti99 = (() => {
                                 message.exitClientNickname = reader.string();
                                 break;
                             }
+                        case 4: {
+                                message.reason = reader.string();
+                                break;
+                            }
                         default:
-                            reader.skipType(tag & 7);
+                            reader.skipType(tag & 7, long);
                             break;
                         }
+                    }
+                    if (length !== undefined) {
+                        if (reader.pos !== end)
+                            throw RangeError("index out of range");
+                        reader.len = length;
                     }
                     return message;
                 };
@@ -8905,18 +9393,25 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} message Plain object to verify
                  * @returns {string|null} `null` if valid, otherwise the reason why it is not
                  */
-                ClientExitResponse.verify = function verify(message) {
+                ClientExitResponse.verify = function verify(message, long) {
                     if (typeof message !== "object" || message === null)
                         return "object expected";
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        return "maximum nesting depth exceeded";
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         if (!$util.isInteger(message.roomId))
                             return "roomId: integer expected";
-                    if (message.exitClientId != null && message.hasOwnProperty("exitClientId"))
+                    if (message.exitClientId != null && Object.hasOwnProperty.call(message, "exitClientId"))
                         if (!$util.isInteger(message.exitClientId))
                             return "exitClientId: integer expected";
-                    if (message.exitClientNickname != null && message.hasOwnProperty("exitClientNickname"))
+                    if (message.exitClientNickname != null && Object.hasOwnProperty.call(message, "exitClientNickname"))
                         if (!$util.isString(message.exitClientNickname))
                             return "exitClientNickname: string expected";
+                    if (message.reason != null && Object.hasOwnProperty.call(message, "reason"))
+                        if (!$util.isString(message.reason))
+                            return "reason: string expected";
                     return null;
                 };
 
@@ -8928,9 +9423,15 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {Object.<string,*>} object Plain object
                  * @returns {miti99.caro.protocol.ClientExitResponse} ClientExitResponse
                  */
-                ClientExitResponse.fromObject = function fromObject(object) {
+                ClientExitResponse.fromObject = function fromObject(object, long) {
                     if (object instanceof $root.miti99.caro.protocol.ClientExitResponse)
                         return object;
+                    if (!$util.isObject(object))
+                        throw TypeError(".miti99.caro.protocol.ClientExitResponse: object expected");
+                    if (long === undefined)
+                        long = 0;
+                    if (long > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
                     let message = new $root.miti99.caro.protocol.ClientExitResponse();
                     if (object.roomId != null)
                         message.roomId = object.roomId | 0;
@@ -8938,6 +9439,8 @@ export const miti99 = $root.miti99 = (() => {
                         message.exitClientId = object.exitClientId | 0;
                     if (object.exitClientNickname != null)
                         message.exitClientNickname = String(object.exitClientNickname);
+                    if (object.reason != null)
+                        message.reason = String(object.reason);
                     return message;
                 };
 
@@ -8950,21 +9453,28 @@ export const miti99 = $root.miti99 = (() => {
                  * @param {$protobuf.IConversionOptions} [options] Conversion options
                  * @returns {Object.<string,*>} Plain object
                  */
-                ClientExitResponse.toObject = function toObject(message, options) {
+                ClientExitResponse.toObject = function toObject(message, options, q) {
                     if (!options)
                         options = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
                     let object = {};
                     if (options.defaults) {
                         object.roomId = 0;
                         object.exitClientId = 0;
                         object.exitClientNickname = "";
+                        object.reason = "";
                     }
-                    if (message.roomId != null && message.hasOwnProperty("roomId"))
+                    if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                         object.roomId = message.roomId;
-                    if (message.exitClientId != null && message.hasOwnProperty("exitClientId"))
+                    if (message.exitClientId != null && Object.hasOwnProperty.call(message, "exitClientId"))
                         object.exitClientId = message.exitClientId;
-                    if (message.exitClientNickname != null && message.hasOwnProperty("exitClientNickname"))
+                    if (message.exitClientNickname != null && Object.hasOwnProperty.call(message, "exitClientNickname"))
                         object.exitClientNickname = message.exitClientNickname;
+                    if (message.reason != null && Object.hasOwnProperty.call(message, "reason"))
+                        object.reason = message.reason;
                     return object;
                 };
 

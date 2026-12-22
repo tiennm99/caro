@@ -34,7 +34,7 @@ public class Board {
 	}
 
 	public boolean makeMove(int row, int col, PieceType piece) {
-		if (!isValidMove(row, col)) {
+		if (isGameOver() || !isValidMove(row, col)) {
 			return false;
 		}
 		
@@ -49,6 +49,16 @@ public class Board {
 		}
 		
 		return true;
+	}
+
+	public Board copy() {
+		Board copy = new Board();
+		for (int i = 0; i < BOARD_SIZE; i++) {
+			copy.board[i] = board[i].clone();
+		}
+		copy.moveCount = moveCount;
+		copy.result = result;
+		return copy;
 	}
 
 	private boolean checkWin(int row, int col, PieceType piece) {

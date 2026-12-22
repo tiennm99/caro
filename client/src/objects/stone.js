@@ -77,3 +77,19 @@ export function createLastMoveMarker(scene, x, y) {
   g.fillCircle(x, y, 4);
   return g;
 }
+
+/**
+ * Create the marker for the winning line: a ring around each stone, pulsing to
+ * draw the eye.
+ * @param {Phaser.Scene} scene
+ * @param {{ x: number, y: number }[]} points - stone centres
+ * @param {number} cellSize - board cell size for radius calc
+ * @returns {Phaser.GameObjects.Graphics}
+ */
+export function createWinMarker(scene, points, cellSize) {
+  const g = scene.add.graphics();
+  g.lineStyle(5, 0x00b37a, 1);
+  for (const { x, y } of points) g.strokeCircle(x, y, cellSize * STONE_RADIUS_RATIO);
+  scene.tweens.add({ targets: g, alpha: 0.45, duration: 500, yoyo: true, repeat: -1 });
+  return g;
+}

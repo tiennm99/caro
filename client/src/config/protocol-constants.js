@@ -28,7 +28,16 @@ export const ClientEventCode = Object.freeze({
   GAME_OVER: 'GAME_OVER',
   GAME_READY: 'GAME_READY',
   CLIENT_EXIT: 'CLIENT_EXIT',
-  CLIENT_KICK: 'CLIENT_KICK',
   GAME_WATCH_SUCCESSFUL: 'GAME_WATCH_SUCCESSFUL',
   PVE_DIFFICULTY_NOT_SUPPORT: 'PVE_DIFFICULTY_NOT_SUPPORT',
+});
+
+/** @enum {string} Events raised inside the client; none of them is on the wire */
+export const LocalEvent = Object.freeze({
+  WS_CONNECTED: 'ws:connected',
+  WS_DISCONNECTED: 'ws:disconnected',
+  /** Leave whatever is on screen and show the lobby */
+  GO_TO_LOBBY: 'ui:go-to-lobby',
+  /** The room closed while the result of its last game is still on screen */
+  ROOM_CLOSED: 'ui:room-closed',
 });

@@ -43,6 +43,8 @@ message RoomSummary {
   string room_owner = 2;
   int32 room_client_count = 3;
   string room_type = 4;
+  // "WAITING", "PLAYING" or "FINISHED"
+  string status = 5;
 }
 
 message ShowRoomsResponse { repeated RoomSummary rooms = 1; }
@@ -114,4 +116,6 @@ message ClientExitResponse {
   int32 room_id = 1;
   int32 exit_client_id = 2;
   string exit_client_nickname = 3;
+  // "LEFT", "DISCONNECTED" or "IDLE_TIMEOUT"
+  string reason = 4;
 }

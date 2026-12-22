@@ -6,13 +6,17 @@
   <title>Gomoku</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    /* One percent of the visible height; dvh follows a phone's collapsing address bar. */
+    :root { --vh: 1vh; }
+    @supports (height: 1dvh) { :root { --vh: 1dvh; } }
     body {
       background: #1a1a2e;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #eee;
       overflow: hidden;
       width: 100vw;
-      height: 100vh;
+      height: calc(100 * var(--vh));
       display: flex;
       justify-content: center;
       align-items: center;
@@ -22,21 +26,21 @@
       width: 800px;
       height: 800px;
       max-width: 100vw;
-      max-height: 100vh;
+      max-height: calc(100 * var(--vh));
     }
     #game-container canvas { display: block; }
     #ui-overlay {
       position: absolute;
       top: 0; left: 0;
       width: 100%;
-      height: 100%;
+      height: calc(100 * var(--vh));
       pointer-events: none;
       z-index: 10;
     }
     /* Menu panels etc. are direct children and should capture clicks.
        Exception: .game-hud is a full-canvas wrapper that must stay click-through
        so Phaser still receives pointer events on the board. Its interactive
-       children (.hud-top, .hud-side, .hud-bottom) re-enable pointer-events below. */
+       children (.hud-side and the buttons) re-enable pointer-events below. */
     #ui-overlay > *:not(.game-hud) { pointer-events: auto; }
 
     /* Menu panels */
@@ -48,7 +52,7 @@
       box-shadow: 0 8px 32px rgba(0,0,0,0.5);
       display: flex; flex-direction: column; gap: 12px; align-items: center;
     }
-    .menu-panel.wide { min-width: 480px; }
+    .menu-panel.wide { min-width: 480px; max-height: calc(100 * var(--vh) - 24px); }
     .menu-title { font-size: 28px; color: #e94560; margin-bottom: 4px; }
     .menu-subtitle { font-size: 14px; color: #888; margin-bottom: 8px; }
     .accent { color: #e94560; font-weight: bold; }
@@ -69,20 +73,26 @@
     .menu-btn.danger:hover { background: #a93226; }
     .menu-btn.small { padding: 6px 14px; font-size: 13px; width: auto; max-width: none; }
 
+    .menu-btn:disabled { opacity: 0.55; cursor: default; }
+
     /* Input */
     .menu-input {
       width: 100%; max-width: 260px; padding: 12px 16px;
       background: #0f3460; border: 1px solid #333; border-radius: 8px;
-      color: #eee; font-size: 15px; outline: none; font-family: inherit;
+      color: #eee; font-size: 16px; outline: none; font-family: inherit;
     }
     .menu-input:focus { border-color: #e94560; box-shadow: 0 0 0 2px rgba(233,69,96,0.2); }
 
-    /* Room table */
-    .room-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
-    .room-table th { color: #888; text-align: left; padding: 6px 8px; border-bottom: 1px solid #333; }
-    .room-table td { padding: 8px; border-bottom: 1px solid #222; }
+    /* Room table: only the rows scroll */
+    .room-list { width: 100%; min-height: 0; overflow-y: auto; margin: 8px 0; }
+    .room-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .room-table th {
+      position: sticky; top: 0; background: #16213e; color: #888; text-align: left; padding: 6px 8px; border-bottom: 1px solid #333; }
+    .room-table td { padding: 8px; border-bottom: 1px solid #222; text-align: left; }
+    .room-table .empty-state { text-align: center; }
+    .room-owner { overflow-wrap: anywhere; }
     .empty-state { color: #666; padding: 24px; text-align: center; }
-    .menu-row { display: flex; gap: 8px; justify-content: center; }
+    .menu-row { display: flex; gap: 8px; justify-content: center; width: 100%; white-space: nowrap; }
 
     /* Spinner */
     .spinner {
@@ -94,7 +104,7 @@
 
     /* Game HUD */
     .game-hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-    .game-hud > * { pointer-events: auto; }
+    .game-hud .hud-side, .game-hud button { pointer-events: auto; }
     .hud-top {
       position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 12px; align-items: center;
@@ -109,7 +119,12 @@
       background: #333; transition: background 0.2s;
     }
     .turn-dot.active { background: #4ecca3; box-shadow: 0 0 6px #4ecca3; }
-    .hud-vs { color: #555; font-size: 12px; font-weight: bold; }
+    .you-tag {
+      font-size: 11px; font-weight: bold; color: #4ecca3;
+      border: 1px solid #4ecca3; border-radius: 4px; padding: 0 4px;
+    }
+    .hud-turn { color: #aaa; font-size: 13px; text-align: center; }
+    .hud-turn.mine { color: #4ecca3; font-weight: bold; }
 
     /* Move history sidebar */
     .hud-side {
@@ -128,6 +143,7 @@
       position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 8px;
     }
+    #btn-toggle-moves { display: none; }
 
     /* Game over overlay */
     .game-over-overlay {
@@ -144,6 +160,7 @@
     .result-text.lose { color: #e94560; }
     .result-text.draw { color: #f0c040; }
     .winner-name { color: #888; font-size: 14px; margin-bottom: 20px; }
+    .rematch-status { color: #f0c040; font-size: 14px; min-height: 18px; }
     .game-over-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 16px; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -151,6 +168,7 @@
     #toast-container {
       position: fixed; bottom: 20px; right: 20px;
       display: flex; flex-direction: column; gap: 8px; z-index: 100;
+      pointer-events: none;
     }
     .toast {
       padding: 10px 20px; border-radius: 8px; font-size: 13px;
@@ -161,6 +179,73 @@
     .toast-success { background: #27ae60; }
     .toast-exit { opacity: 0; transition: opacity 0.3s; }
     @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    #connection-banner {
+      position: fixed; top: 0; left: 0; width: 100%; padding: 8px 16px;
+      background: #c0392b; color: #fff; font-size: 14px; text-align: center;
+      z-index: 110; pointer-events: none;
+    }
+
+    /* With room beside the board, the players leave the top edge, where they would
+       cover the column letters. */
+    @media (min-width: 1200px) and (min-height: 640px) {
+      .hud-top {
+        top: 50px; left: 4px; transform: none; width: 190px;
+        flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 12px;
+      }
+      .hud-turn { text-align: left; overflow-wrap: anywhere; }
+      .player-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+
+    /* Narrow or short screens: the board shrinks to leave room for the HUD, so
+       that nothing covers a grid point. Upright, the HUD sits above and below. */
+    @media (max-width: 1023px), (max-height: 639px) {
+      :root { --board: min(100vw, calc(100 * var(--vh) - 112px), 800px); }
+      #game-container { width: var(--board); height: var(--board); }
+
+      .menu-panel {
+        width: max-content; min-width: min(320px, calc(100vw - 16px));
+        max-width: calc(100vw - 16px); max-height: calc(100 * var(--vh) - 16px);
+        padding: 20px; gap: 10px; overflow-y: auto;
+      }
+      .menu-panel.wide { width: calc(100vw - 16px); min-width: 0; max-width: 560px; padding: 16px 12px; overflow: hidden; }
+      .room-table th, .room-table td { padding: 6px 4px; }
+
+      .hud-top {
+        flex-wrap: wrap; justify-content: center; gap: 2px 12px;
+        width: max-content; max-width: calc(100vw - 8px); padding: 4px 10px;
+      }
+      .hud-turn { order: 1; width: 100%; }
+      .player-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .hud-bottom { width: max-content; }
+      .hud-bottom .menu-btn { min-height: 40px; }
+      #btn-toggle-moves { display: block; }
+      .hud-side { display: none; top: auto; bottom: 56px; background: rgba(22,33,62,0.97); }
+      .hud-side.open { display: block; }
+      .hud-side, .move-list { max-height: calc(40 * var(--vh)); overflow-y: auto; }
+
+      .game-over-card {
+        min-width: min(300px, calc(100vw - 16px)); max-width: calc(100vw - 16px);
+        max-height: calc(100 * var(--vh) - 16px); padding: 20px; overflow-y: auto;
+      }
+      .winner-name { margin-bottom: 8px; }
+      .game-over-buttons { margin-top: 8px; }
+    }
+
+    /* The same screens lying down: the HUD sits left and right of the board. */
+    @media (max-width: 1023px) and (min-aspect-ratio: 7/5), (max-height: 639px) and (min-aspect-ratio: 7/5) {
+      :root { --board: min(calc(100 * var(--vh)), calc(100vw - 296px), 800px); }
+      .hud-top {
+        left: 4px; transform: none; width: 140px;
+        flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 8px;
+      }
+      .hud-turn { text-align: left; overflow-wrap: anywhere; }
+      .player-name { max-width: 52px; }
+      .hud-bottom { left: auto; right: 4px; transform: none; width: 140px; flex-direction: column; }
+      .hud-bottom .menu-btn { min-height: 36px; width: 100%; }
+      .hud-side { top: 4px; bottom: auto; width: 140px; }
+      .hud-side, .move-list { max-height: calc(100 * var(--vh) - 200px); }
+    }
   </style>
 </head>
 <body>

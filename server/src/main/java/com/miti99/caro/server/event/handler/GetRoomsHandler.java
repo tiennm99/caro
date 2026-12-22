@@ -24,7 +24,8 @@ public final class GetRoomsHandler {
                     .setRoomId(room.getId())
                     .setRoomOwner(room.getRoomOwner() == null ? "" : room.getRoomOwner())
                     .setRoomClientCount(room.getClientSideList().size())
-                    .setRoomType(room.getType() == null ? "" : room.getType().name()));
+                    .setRoomType(room.getType() == null ? "" : room.getType().name())
+                    .setStatus(room.getStatus().name()));
         }
         ChannelUtils.push(client.getChannel(), Response.newBuilder().setShowRooms(response).build());
     }
